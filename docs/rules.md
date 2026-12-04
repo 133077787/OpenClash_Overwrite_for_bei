@@ -8,6 +8,7 @@
 | 文件 | 管什么 | 改动敏感度 |
 |---|---|---|
 | `10-bootstrap.yaml` | 私有地址、内网、RFC1918、`lan` / `local` | 高：动错会导致局域网互访、投屏、NAS 断 |
+| `15-cloudflare.yaml` | `challenges.cloudflare.com`（人机验证） | 中：动错会让带验证的站点全部过不去 |
 | `20-adblock.yaml` | 广告与追踪拦截 | 中：动错会误杀正常站点 |
 | `30-direct.yaml` | 直连纠正、PT/PCDN、Steam 与游戏下载 CDN、国服 | 高：顺序错了会让下载走代理 |
 | `40-ai.yaml` | ChatGPT / Claude / Gemini / 长尾 AI | 低 |

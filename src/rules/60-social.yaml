@@ -7,6 +7,12 @@
 - RULE-SET,twitter_ip,🐦 X,no-resolve
 - RULE-SET,facebook,📘 Meta
 - RULE-SET,facebook_ip,📘 Meta,no-resolve
+# Instagram 必须和 Facebook 走同一个组：geosite 里 instagram 是独立分类，
+# 不显式列出来会漏到第 11 层的 gfw，跟 FB 分到不同出口，
+# 表现就是"FB 正常、IG 能打开但内容加载不出来"。
+- RULE-SET,instagram,📘 Meta
+- DOMAIN-SUFFIX,cdninstagram.com,📘 Meta
+- DOMAIN-SUFFIX,instagram.com,📘 Meta
 - DOMAIN-SUFFIX,discord.com,🎮 Discord
 - DOMAIN-SUFFIX,discord.gg,🎮 Discord
 - DOMAIN-SUFFIX,discordapp.com,🎮 Discord

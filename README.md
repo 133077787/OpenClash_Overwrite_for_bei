@@ -48,6 +48,7 @@
 │   ├── 30-groups.yaml          proxy-groups!：37 个策略组
 │   └── rules/                  规则片段，构建时拼进同一个 rules!
 │       ├── 10-bootstrap.yaml   内网 / 私有地址
+│       ├── 15-cloudflare.yaml  Cloudflare 人机验证（最早，防止被抢）
 │       ├── 20-adblock.yaml     广告拦截（ADBLOCK=0 时整段剔除）
 │       ├── 30-direct.yaml      直连纠正 / PT·PCDN / Steam·游戏 CDN
 │       ├── 40-ai.yaml          ChatGPT / Claude / Gemini / 长尾 AI

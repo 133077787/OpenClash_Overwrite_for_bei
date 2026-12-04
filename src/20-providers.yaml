@@ -182,6 +182,14 @@ rule-providers!:
     format: mrs
     interval: 86400
     url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-communication.mrs"
+  # 注意：geosite 的 facebook 分类里不含 instagram，两者是独立分类。
+  # 不单独列出来的话，IG 会一路漏到 gfw 规则集，跟 FB 走到不同的出口。
+  instagram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs"
 
   # ── 平台 / 支付 / 游戏 ──
   github:
