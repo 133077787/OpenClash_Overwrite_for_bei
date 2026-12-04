@@ -149,6 +149,11 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 37 个组，分四层。区域组和自动/手动组用 `include-all` 吸收订阅里的全部节点（含 `proxy-providers`），
 所以**换机场不用改模块**。
 
+每个 `select` 组都铺满同一套菜单，在面板里可以直接换去向：
+`⚡ 自动选择` / `✋ 手动选择` / `🏙 香港` / `🏝 台湾` / `🗼 日本` / `🦁 新加坡` / `🗽 美国` / `🌏 其他地区` / `DIRECT` / `REJECT`。
+**表里「默认」列的第一项就是默认去向**，`REJECT` 一律排最后（误选等于把该服务打死）。
+唯一例外是 `🛑 广告拦截`：只给 `REJECT` / `DIRECT`，避免误选地区把广告全放行。
+
 | 组 | 类型 | 默认 | 什么时候手动切 |
 |---|---|---|---|
 | 🚀 节点选择 | select | 自动选择 → 手动 → 各地区 | 想一把梭指定地区时 |
@@ -160,16 +165,16 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 🧠 Claude | select | 美国 → 日本 → 新加坡 → 香港 | 同上 |
 | ✨ Gemini | select | 美国 → 日本 → 新加坡 → 台湾 → 香港 | 同上 |
 | 🛠 AI 其他 | select | 美国 → 新加坡 → 日本 | Perplexity / Copilot 等长尾 |
-| 📺 YouTube | select | 新加坡 → 香港 → 日本 | 会员地区不符时切 |
+| 📺 YouTube | select | **日本** → 新加坡 → 香港 | 会员地区不符时切 |
 | 🎵 Spotify | select | 香港 → 新加坡 → 日本 | 注册地区决定 |
-| 📱 TikTok | select | 美国 → 日本 → 新加坡 | 必须原生 IP，不行就换 |
+| 📱 TikTok | select | **日本** → 美国 → 新加坡 | 必须原生 IP，不行就换 |
 | 🎐 Bilibili | select | **DIRECT** → 台湾 → 香港 | 看港澳台番剧时切台湾/香港 |
 | ⛩ 日区二次元 | select | 日本 | DMM / Abema / Niconico |
 | 🎞 国外媒体 | select | 新加坡 → 香港 → 美国 → 台湾 | Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 及 `category-entertainment` 长尾，五家合并一组 |
 | 📨 即时通讯 | select | 香港 → 新加坡 → 美国 | WhatsApp / Line / Signal |
 | 💬 Telegram | select | 香港 → 新加坡 → 日本 | — |
-| 🐦 X | select | 香港 → 日本 → 新加坡 | — |
-| 📘 Meta | select | 香港 → 新加坡 → 美国 | Facebook / Instagram |
+| 🐦 X | select | **日本** → 香港 → 新加坡 | — |
+| 📘 Meta | select | **日本** → 香港 → 新加坡 | Facebook / Instagram |
 | 🎮 Discord | select | 美国 → 日本 → 新加坡 | 语音质量差时换 |
 | 🔞 NSFW | select | 节点选择 → 美国 → 日本 | 各站对地区敏感时单独切 |
 | 🐙 GitHub | select | 香港 → 日本 → 新加坡 | clone 慢时换 |
@@ -178,7 +183,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | ☁ 微软服务 | select | **DIRECT** → 节点选择 | OneDrive 国际版、365 登录卡住时切 🚀 |
 | 🍏 苹果服务 | select | **DIRECT** → 节点选择 | App Store 换区时切 |
 | 💳 支付金融 | select | 美国 → 香港 → 新加坡 | 跟着账号地区走，别乱切 |
-| 🛒 海外购物 | select | 美国 → 香港 → 日本 | Amazon / eBay |
+| 🛒 海外购物 | select | **日本** → 美国 → 香港 | Amazon / eBay |
 | 🕹 游戏平台 | select | 香港 → 日本 → 美国 | Steam 社区 / PSN / Xbox |
 | 📥 下载直连 | select | **DIRECT** → 🚀 | 临时想把 BT 也代理时切 |
 | 🛑 广告拦截 | select | **REJECT** → DIRECT | 误杀时切 DIRECT 放行 |
