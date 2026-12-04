@@ -13,6 +13,7 @@
 | `40-ai.yaml` | ChatGPT / Claude / Gemini / 长尾 AI | 低 |
 | `50-media.yaml` | 流媒体、音乐、二次元、Bilibili | 低 |
 | `60-social.yaml` | Telegram / X / Meta / Discord / 通讯长尾 | 低 |
+| `65-nsfw.yaml` | NSFW（`category-porn`） | 低 |
 | `68-google-fcm.yaml` | 谷歌 FCM 推送（mtalk 5228-5230） | 中：动错会影响 Android 推送 |
 | `70-platform.yaml` | GitHub、微软、苹果、谷歌、支付、购物、游戏平台 | 低 |
 | `80-final.yaml` | 自定义代理纠正、gfw、大陆兜底、`MATCH` | 高：`MATCH` 必须在最后 |

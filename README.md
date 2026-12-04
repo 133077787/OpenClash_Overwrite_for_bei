@@ -44,8 +44,8 @@
 ├── src/                        源码片段，唯一需要维护的地方
 │   ├── 00-general.conf         [General] 段：UCI 层基线（运行模式 / DNS / 旁路由 / Smart）
 │   ├── 10-dns.yaml             dns：DoH、Fake-IP、fake-ip-filter
-│   ├── 20-providers.yaml       rule-providers!：47 个规则集
-│   ├── 30-groups.yaml          proxy-groups!：36 个策略组
+│   ├── 20-providers.yaml       rule-providers!：48 个规则集
+│   ├── 30-groups.yaml          proxy-groups!：37 个策略组
 │   └── rules/                  规则片段，构建时拼进同一个 rules!
 │       ├── 10-bootstrap.yaml   内网 / 私有地址
 │       ├── 20-adblock.yaml     广告拦截（ADBLOCK=0 时整段剔除）
@@ -53,6 +53,7 @@
 │       ├── 40-ai.yaml          ChatGPT / Claude / Gemini / 长尾 AI
 │       ├── 50-media.yaml       流媒体 / 音乐 / 二次元 / Bilibili
 │       ├── 60-social.yaml      通讯 / 社媒 / Discord
+│       ├── 65-nsfw.yaml        NSFW / 敏感内容（category-porn）
 │       ├── 68-google-fcm.yaml  谷歌 FCM 推送（排在 70 之前，避免被 google 分类吃掉）
 │       ├── 70-platform.yaml    GitHub / 微软 / 苹果 / 谷歌 / 支付 / 游戏
 │       └── 80-final.yaml       自定义代理 → gfw → 大陆兜底 → MATCH
@@ -108,7 +109,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 
 ## 策略组
 
-36 个组，分四层。区域组和自动/手动组用 `include-all` 吸收订阅里的全部节点（含 `proxy-providers`），
+37 个组，分四层。区域组和自动/手动组用 `include-all` 吸收订阅里的全部节点（含 `proxy-providers`），
 所以**换机场不用改模块**。
 
 | 组 | 类型 | 默认 | 什么时候手动切 |
@@ -133,6 +134,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 🐦 X | select | 香港 → 日本 → 新加坡 | — |
 | 📘 Meta | select | 香港 → 新加坡 → 美国 | Facebook / Instagram |
 | 🎮 Discord | select | 美国 → 日本 → 新加坡 | 语音质量差时换 |
+| 🔞 NSFW | select | 节点选择 → 美国 → 日本 | 各站对地区敏感时单独切 |
 | 🐙 GitHub | select | 香港 → 日本 → 新加坡 | clone 慢时换 |
 | 🔍 谷歌服务 | select | 香港 → 台湾 → 日本 | 搜索/账号 |
 | 📲 谷歌 FCM | select | **DIRECT** → 节点选择 → 香港 | 推送延迟/收不到时切到 🚀 或香港节点 |
@@ -163,12 +165,13 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 4 | PCDN、Steam CDN、游戏下载、公共 tracker | 📥 下载直连 | 放在游戏/服务规则之前，否则会被 `steam` / `category-games` 抢走 |
 | 5 | `google-cn`、`category-games@cn` | 全球直连 | 国内落地的 Google 资源、国服游戏 |
 | 6 | OpenAI / Claude / Gemini / `category-ai-!cn` | 各自 AI 组 | 按服务精确匹配，长尾才给"AI 其他" |
-| 7 | 流媒体、音乐、二次元、Bilibili | 各自媒体组 | 一家一个组，换区互不影响 |
+| 7 | 流媒体、音乐、二次元、Bilibili | 各自媒体组 | Netflix/Disney+/HBO/Prime/AppleTV 合并到「🎞 国外媒体」，其余各自留组 |
 | 8 | Telegram / X / Meta / Discord / `category-communication` | 社交组 | 域名 + 落地 IP 双写，纯 IP 连接带 `no-resolve` |
-| 9 | GitHub、微软、苹果、谷歌、FCM、支付、购物、游戏平台 | 各自平台组 | 平台类，默认值按"国内有没有 CDN"决定 |
-| 10 | `Custom_Proxy_Domain/IP`、`gfw` | 🚀 节点选择 | 兜"该代理但前面漏了"的域名，不是用来改服务归属 |
-| 11 | `cn` 域名 → `cn` IP | 全球直连 | 大陆兜底；先域名后 IP，纯 IP 带 `no-resolve` |
-| 12 | `MATCH` | 🐟 漏网之鱼 | 必须最后一条，否则剩余流量走内核默认策略 |
+| 9 | `category-porn`（NSFW） | 🔞 NSFW | 成人站点对 IP 地区比普通站点敏感，单独一组才能各站各走 |
+| 10 | GitHub、微软、苹果、谷歌、FCM、支付、购物、游戏平台 | 各自平台组 | 平台类，默认值按"国内有没有 CDN"决定 |
+| 11 | `Custom_Proxy_Domain/IP`、`gfw` | 🚀 节点选择 | 兜"该代理但前面漏了"的域名，不是用来改服务归属 |
+| 12 | `cn` 域名 → `cn` IP | 全球直连 | 大陆兜底；先域名后 IP，纯 IP 带 `no-resolve` |
+| 13 | `MATCH` | 🐟 漏网之鱼 | 必须最后一条，否则剩余流量走内核默认策略 |
 
 ---
 
@@ -291,7 +294,7 @@ grep -n '^rules:' /etc/openclash/config/*.yaml # 运行配置里是不是我们�
 - **不处理 `proxies` / `proxy-providers`**：节点、订阅、健康检查参数都交给订阅本身。
   想让节点走特定网卡或改 `skip-cert-verify`，请用 `[Overwrite]` 段的 `ruby_map_edit` 单独加。
 - **订阅自带的策略组会被清空**：如果你的机场靠某个特定组名做中转链（少见），会失效。
-- **首次启动要拉 47 个规则集**：低闪存设备建议开「小闪存模式」前先确认 `/tmp` 够大，
+- **首次启动要拉 48 个规则集**：低闪存设备建议开「小闪存模式」前先确认 `/tmp` 够大，
   或把 `interval` 调大、删掉用不上的 provider。
 - **Smart 变体不会自动安装内核**：只改配置，不碰二进制。
 - **IPv6 变体只改配置**：客户端网关、旁路由 RA 这些必须在系统侧自己配好，

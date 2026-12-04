@@ -1,4 +1,4 @@
-# ── 9. 开发者与平台服务 ──────────────────────────────────────────
+# ── 11. 开发者与平台服务 ──────────────────────────────────────────
 - RULE-SET,github,🐙 GitHub
 - DOMAIN-SUFFIX,githubusercontent.com,🐙 GitHub
 - DOMAIN-SUFFIX,githubassets.com,🐙 GitHub
@@ -11,14 +11,14 @@
 - RULE-SET,google,🔍 谷歌服务
 - RULE-SET,google_ip,🔍 谷歌服务,no-resolve
 
-# ── 10. 支付与购物：和账号地区绑定，别随手切 ────────────────────
+# ── 12. 支付与购物：和账号地区绑定，别随手切 ────────────────────
 - RULE-SET,paypal,💳 支付金融
 - DOMAIN-SUFFIX,stripe.com,💳 支付金融
 - DOMAIN-SUFFIX,amazon.com,🛒 海外购物
 - DOMAIN-SUFFIX,amazon.co.jp,🛒 海外购物
 - DOMAIN-SUFFIX,ebay.com,🛒 海外购物
 
-# ── 11. 游戏平台：下载已在上方直连，这里只管社区、商店和登录 ────
+# ── 13. 游戏平台：下载已在上方直连，这里只管社区、商店和登录 ────
 - RULE-SET,steam,🕹 游戏平台
 - RULE-SET,category_games,🕹 游戏平台
 - DOMAIN-SUFFIX,epicgames.com,🕹 游戏平台

@@ -130,6 +130,15 @@ rule-providers!:
     interval: 86400
     url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-entertainment.mrs"
 
+  # ── 敏感内容 ──
+  # category-porn 是 geosite 的成人内容分类，约 50 KB，比自己维护省事。
+  category_nsfw:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-porn.mrs"
+
   # ── 社交通讯 ──
   telegram:
     type: http
