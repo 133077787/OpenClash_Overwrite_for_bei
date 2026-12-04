@@ -1,13 +1,19 @@
 # ── 7. 流媒体 ────────────────────────────────────────────────────
+# Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 合并到「🎞 国外媒体」：
+# 这五家都是整站要求原生 IP、换区就整站换的类型，拆五个组没有额外收益。
+- RULE-SET,netflix,🎞 国外媒体
+- RULE-SET,netflix_ip,🎞 国外媒体,no-resolve
+- RULE-SET,disney,🎞 国外媒体
+- RULE-SET,hbo,🎞 国外媒体
+- RULE-SET,primevideo,🎞 国外媒体
+- RULE-SET,apple_tvplus,🎞 国外媒体
+
+# YouTube / Spotify / TikTok 仍单独留组：日常在用，经常需要各自换地区
 - RULE-SET,youtube,📺 YouTube
-- RULE-SET,netflix,🎬 Netflix
-- RULE-SET,netflix_ip,🎬 Netflix,no-resolve
-- RULE-SET,disney,🏰 Disney+
-- RULE-SET,hbo,🎥 HBO Max
-- RULE-SET,primevideo,📽 Prime Video
-- RULE-SET,apple_tvplus,🍎 Apple TV+
 - RULE-SET,spotify,🎵 Spotify
 - RULE-SET,tiktok,📱 TikTok
+
+# 长尾影视（Emby 公益服、其它流媒体站）
 - RULE-SET,category_media,🎞 国外媒体
 
 # 日区二次元：DMM / Abema / Niconico 都要日本原生 IP

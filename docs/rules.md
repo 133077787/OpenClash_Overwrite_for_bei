@@ -13,6 +13,7 @@
 | `40-ai.yaml` | ChatGPT / Claude / Gemini / 长尾 AI | 低 |
 | `50-media.yaml` | 流媒体、音乐、二次元、Bilibili | 低 |
 | `60-social.yaml` | Telegram / X / Meta / Discord / 通讯长尾 | 低 |
+| `68-google-fcm.yaml` | 谷歌 FCM 推送（mtalk 5228-5230） | 中：动错会影响 Android 推送 |
 | `70-platform.yaml` | GitHub、微软、苹果、谷歌、支付、购物、游戏平台 | 低 |
 | `80-final.yaml` | 自定义代理纠正、gfw、大陆兜底、`MATCH` | 高：`MATCH` 必须在最后 |
 
@@ -81,6 +82,7 @@
 | PCDN / Steam CDN / 游戏下载 | `steam` / `category-games` | 否则下载流量会被游戏平台规则抢走，走代理 |
 | `custom_proxy` / `gfw` | `cn` 域名 / `cn` IP | 已被墙的域名不能被大陆兜底吃掉 |
 | `cn` 域名 | `cn` IP | 域名判定更准，IP 只是兜底 |
+| `68-google-fcm` | `70-platform` 里的 `RULE-SET,google` | FCM 的域名都在 google 分类里，晚一步就被「🔍 谷歌服务」吃掉 |
 | `MATCH` | — | 必须是最后一条 |
 
 ## no-resolve 什么时候加

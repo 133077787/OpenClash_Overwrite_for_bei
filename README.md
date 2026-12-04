@@ -45,7 +45,7 @@
 │   ├── 00-general.conf         [General] 段：UCI 层基线（运行模式 / DNS / 旁路由 / Smart）
 │   ├── 10-dns.yaml             dns：DoH、Fake-IP、fake-ip-filter
 │   ├── 20-providers.yaml       rule-providers!：47 个规则集
-│   ├── 30-groups.yaml          proxy-groups!：40 个策略组
+│   ├── 30-groups.yaml          proxy-groups!：36 个策略组
 │   └── rules/                  规则片段，构建时拼进同一个 rules!
 │       ├── 10-bootstrap.yaml   内网 / 私有地址
 │       ├── 20-adblock.yaml     广告拦截（ADBLOCK=0 时整段剔除）
@@ -53,6 +53,7 @@
 │       ├── 40-ai.yaml          ChatGPT / Claude / Gemini / 长尾 AI
 │       ├── 50-media.yaml       流媒体 / 音乐 / 二次元 / Bilibili
 │       ├── 60-social.yaml      通讯 / 社媒 / Discord
+│       ├── 68-google-fcm.yaml  谷歌 FCM 推送（排在 70 之前，避免被 google 分类吃掉）
 │       ├── 70-platform.yaml    GitHub / 微软 / 苹果 / 谷歌 / 支付 / 游戏
 │       └── 80-final.yaml       自定义代理 → gfw → 大陆兜底 → MATCH
 ├── profiles/                   变体差异，只覆盖 [General] 里的少数几项
@@ -107,7 +108,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 
 ## 策略组
 
-40 个组，分四层。区域组和自动/手动组用 `include-all` 吸收订阅里的全部节点（含 `proxy-providers`），
+36 个组，分四层。区域组和自动/手动组用 `include-all` 吸收订阅里的全部节点（含 `proxy-providers`），
 所以**换机场不用改模块**。
 
 | 组 | 类型 | 默认 | 什么时候手动切 |
@@ -122,16 +123,11 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | ✨ Gemini | select | 美国 → 日本 → 新加坡 → 台湾 → 香港 | 同上 |
 | 🛠 AI 其他 | select | 美国 → 新加坡 → 日本 | Perplexity / Copilot 等长尾 |
 | 📺 YouTube | select | 新加坡 → 香港 → 日本 | 会员地区不符时切 |
-| 🎬 Netflix | select | 新加坡 → 香港 → 日本 → 台湾 | 换区看片 |
-| 🏰 Disney+ | select | 新加坡 → 香港 → 美国 | — |
-| 🎥 HBO Max | select | 新加坡 → 美国 → 香港 | — |
-| 📽 Prime Video | select | 美国 → 日本 → 新加坡 | — |
-| 🍎 Apple TV+ | select | 香港 → 美国 → 日本 | — |
 | 🎵 Spotify | select | 香港 → 新加坡 → 日本 | 注册地区决定 |
 | 📱 TikTok | select | 美国 → 日本 → 新加坡 | 必须原生 IP，不行就换 |
 | 🎐 Bilibili | select | **DIRECT** → 台湾 → 香港 | 看港澳台番剧时切台湾/香港 |
 | ⛩ 日区二次元 | select | 日本 | DMM / Abema / Niconico |
-| 🎞 国外媒体 | select | 新加坡 → 美国 → 香港 | `category-entertainment` 长尾 |
+| 🎞 国外媒体 | select | 新加坡 → 香港 → 美国 → 台湾 | Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 及 `category-entertainment` 长尾，五家合并一组 |
 | 📨 即时通讯 | select | 香港 → 新加坡 → 美国 | WhatsApp / Line / Signal |
 | 💬 Telegram | select | 香港 → 新加坡 → 日本 | — |
 | 🐦 X | select | 香港 → 日本 → 新加坡 | — |
@@ -139,6 +135,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 🎮 Discord | select | 美国 → 日本 → 新加坡 | 语音质量差时换 |
 | 🐙 GitHub | select | 香港 → 日本 → 新加坡 | clone 慢时换 |
 | 🔍 谷歌服务 | select | 香港 → 台湾 → 日本 | 搜索/账号 |
+| 📲 谷歌 FCM | select | **DIRECT** → 节点选择 → 香港 | 推送延迟/收不到时切到 🚀 或香港节点 |
 | ☁ 微软服务 | select | **DIRECT** → 节点选择 | OneDrive 国际版、365 登录卡住时切 🚀 |
 | 🍏 苹果服务 | select | **DIRECT** → 节点选择 | App Store 换区时切 |
 | 💳 支付金融 | select | 美国 → 香港 → 新加坡 | 跟着账号地区走，别乱切 |
@@ -168,7 +165,7 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 6 | OpenAI / Claude / Gemini / `category-ai-!cn` | 各自 AI 组 | 按服务精确匹配，长尾才给"AI 其他" |
 | 7 | 流媒体、音乐、二次元、Bilibili | 各自媒体组 | 一家一个组，换区互不影响 |
 | 8 | Telegram / X / Meta / Discord / `category-communication` | 社交组 | 域名 + 落地 IP 双写，纯 IP 连接带 `no-resolve` |
-| 9 | GitHub、微软、苹果、谷歌、支付、购物、游戏平台 | 各自平台组 | 平台类，默认值按"国内有没有 CDN"决定 |
+| 9 | GitHub、微软、苹果、谷歌、FCM、支付、购物、游戏平台 | 各自平台组 | 平台类，默认值按"国内有没有 CDN"决定 |
 | 10 | `Custom_Proxy_Domain/IP`、`gfw` | 🚀 节点选择 | 兜"该代理但前面漏了"的域名，不是用来改服务归属 |
 | 11 | `cn` 域名 → `cn` IP | 全球直连 | 大陆兜底；先域名后 IP，纯 IP 带 `no-resolve` |
 | 12 | `MATCH` | 🐟 漏网之鱼 | 必须最后一条，否则剩余流量走内核默认策略 |

@@ -68,7 +68,7 @@ exclude-filter: '(?i)(台湾|臺灣|\btw\b|taiwan|剩余|到期|官网)'
 本仓库把每个分类都换成 `rule-providers` 指向 mrs：
 
 ```yaml
-- RULE-SET,netflix,🎬 Netflix
+- RULE-SET,netflix,🎞 国外媒体
 - RULE-SET,cn_ip,🎯 全球直连,no-resolve
 ```
 
@@ -92,7 +92,7 @@ exclude-filter: '(?i)(台湾|臺灣|\btw\b|taiwan|剩余|到期|官网)'
 `fake-ip-filter` 保留局域网、NTP、STUN、游戏 NAT、智能家居、DDNS 探测这些"必须拿真 IP"的域名。
 漏了会表现为：NTP 不同步、游戏 NAT 类型变 Strict、智能家居 App 找不到设备、DDNS 写到代理出口 IP。
 
-## 6. 策略组：为什么是 40 个
+## 6. 策略组：为什么是 36 个
 
 分层逻辑：
 
@@ -104,7 +104,7 @@ exclude-filter: '(?i)(台湾|臺灣|\btw\b|taiwan|剩余|到期|官网)'
 服务层不直接引用节点，只引用地区组。这样换机场时区域正则一命中，所有服务组自动跟着走；
 某个服务要换区，只改它自己的组，不影响别人。
 
-`lazy: true` 只在组被实际使用时才测速，40 个组不会变成 40 份常驻测速任务。
+`lazy: true` 只在组被实际使用时才测速，36 个组不会变成 36 份常驻测速任务。
 
 ## 7. 旁路由相关
 

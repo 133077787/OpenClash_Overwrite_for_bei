@@ -1,0 +1,21 @@
+# ── 8. 谷歌 FCM 推送 ─────────────────────────────────────────────
+# 文件名 68 是为了排在 70-platform 之前：那里有 RULE-SET,google，
+# FCM 的域名都在 google 分类里，晚一步就会被「🔍 谷歌服务」先吃掉。
+#
+# 为什么必须单独一组：FCM 靠 mtalk 的长连接保活（TCP 5228/5229/5230），
+# 节点抖一次连接就断，重连要等心跳超时，表现就是"通知延迟几分钟、甚至收不到"。
+# 单独成组后把它钉在一个稳定的节点上，其它 Google 服务照旧。
+- DOMAIN-SUFFIX,mtalk.google.com,📲 谷歌 FCM
+- DOMAIN-REGEX,^alt\d-mtalk\.google\.com$,📲 谷歌 FCM
+- DOMAIN-SUFFIX,mtalk4.google.com,📲 谷歌 FCM
+- DOMAIN-SUFFIX,fcm.googleapis.com,📲 谷歌 FCM
+- DOMAIN-SUFFIX,fcm-xmpp.googleapis.com,📲 谷歌 FCM
+- DOMAIN-SUFFIX,gcm-xmpp.googleapis.com,📲 谷歌 FCM
+- DOMAIN-SUFFIX,firebaseinstallations.googleapis.com,📲 谷歌 FCM
+- DOMAIN-SUFFIX,firebaseremoteconfig.googleapis.com,📲 谷歌 FCM
+
+# 纯 IP 兜底：FCM 拿到地址后会直接连 5228-5230，域名规则管不到这一段。
+# 这三个端口基本只有 FCM/GTalk 在用，全局兜住不会误伤别的服务。
+- DST-PORT,5228,📲 谷歌 FCM
+- DST-PORT,5229,📲 谷歌 FCM
+- DST-PORT,5230,📲 谷歌 FCM
