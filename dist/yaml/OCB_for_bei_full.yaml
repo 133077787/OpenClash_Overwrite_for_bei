@@ -66,33 +66,28 @@ dns:
     - "myip.ipip.net"
     - "4.ipw.cn"
 
-# 订阅槽位：共 1 个，url 由 __full.conf 的 [Overwrite] 段注入 $EN_KEY_N
+# 完整配置形态专用的代理提供者。
+# 与覆写形态的区别：节点不再由插件合并多订阅生成，而是这份 provider 直接指向机场订阅。
+# url 留成占位符 "url"，由 _full.conf 的 [Overwrite] 段 ruby_map_edit 注入 $EN_KEY。
 proxy-providers:
-  # 单个订阅槽位的模板：build.sh 按 SUB_SLOTS 复制成 sub1..subN，
-  # 把 sub1 换成槽位名、 换成节点名前缀（多订阅时用于隔离同名节点）。
-  # url 留占位符 "url"，由 _full*.conf 的 [Overwrite] 段 ruby_map_edit 注入 $EN_KEY_N。
-  sub1:
+  sub:
     type: http
     url: "url"
-    # 机场订阅 1 小时更新一次足够，太频繁只是浪费请求
+    # 机场订阅一般 1 小时更新一次足够，太频繁只是在浪费请求
     interval: 3600
-    # path 必须唯一，否则多个槽位会互相覆盖缓存文件
-    path: "./proxy_provider/sub1.yaml"
+    path: "./proxy_provider/sub.yaml"
     # 订阅地址常是内网/直连可达的站点，走 DIRECT 最稳
     proxy: DIRECT
     # 过滤机场塞进订阅里的"剩余流量 / 到期时间 / 官网地址"类信息节点。
-    # 内核正则走 Go RE2，不支持前瞻，所以用 exclude-filter 而不是 filter 的负向写法。
+    # 注意：内核正则走 Go RE2，不支持前瞻，所以用 exclude-filter 而不是 filter 的负向写法。
     exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)"
     health-check:
       enable: true
-      # 官方推荐的两个地址之一；实测该机场的节点连 cp.cloudflare.com 会 RST
+      # 与 URLTEST_ADDRESS_MOD 保持一致：实测该机场的节点连 cp.cloudflare.com 会 RST
       url: "http://www.gstatic.com/generate_204"
       interval: 600
-      expected-status: 204
     override:
       udp: true
-      # 多订阅时给节点名加固定前缀，避免两个机场出现同名节点导致覆盖
-      additional-prefix: ""
 
 # rule-providers：覆写形态用 rule-providers! 强制替换（订阅自带的规则集已无引用，留着只会白下载），
 # 完整配置形态里就是普通键。format: mrs 需要内核支持（OpenClash dev / mihomo 1.18+）。
