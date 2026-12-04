@@ -24,10 +24,9 @@ proxy-groups!:
     type: url-test
     include-all: true
     exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "✋ 手动选择"
     type: select
@@ -39,55 +38,49 @@ proxy-groups!:
     type: url-test
     include-all: true
     filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "🏝 台湾节点"
     type: url-test
     include-all: true
     filter: '(?i)(台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "🗼 日本节点"
     type: url-test
     include-all: true
     filter: '(?i)(日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "🦁 新加坡节点"
     type: url-test
     include-all: true
     filter: '(?i)(新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "🗽 美国节点"
     type: url-test
     include-all: true
     filter: '(?i)(美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   - name: "🌏 其他地区"
     type: url-test
     include-all: true
     exclude-filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong|台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b|日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b|新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b|美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b|剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
-    lazy: true
 
   # ── AI：按服务拆开，别让一个组串味 ──────────────────────────────
   - name: "🤖 ChatGPT"
