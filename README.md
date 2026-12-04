@@ -142,18 +142,15 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
    # 期望: /etc/openclash/config/OCB_for_bei_full.yaml
    ```
 
-### 没有定时任务，配置靠手动更新
+### 没有定时任务，配置在插件启动时更新
 
-`DOWNLOAD_FILE` 写的是 `cron=0, force=false`：
+`DOWNLOAD_FILE` 写的是 `cron=0, force=true`：
 
-- 只在配置文件**不存在**时拉一次，之后不会自动覆盖你手上的版本
-- 更新配置就手动下载 + 重启：
+- `cron=0`：不注册计划任务，不会出现 `#openclash-overwrite-download` 那类 crontab 条目
+- `force=true`：**每次插件启动都重新拉一遍**，规则改动重启后即生效
+- 代价：在路由器上手工改这份 YAML 会被重启覆盖——要长期改就改仓库里的 `src/`
 
-  ```sh
-  curl -fsSL -o /etc/openclash/config/OCB_for_bei_full.yaml \
-    https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/yaml/OCB_for_bei_full.yaml
-  /etc/init.d/openclash restart
-  ```
+更新流程就一步：**刷新模块 → 重启**（改了 `src/` 记得先 build 并推上去）。
 
 节点订阅不用手动管，`proxy-providers.interval: 86400` 每 24 小时自己更新一次；
 想立刻拉一遍就重启插件。
