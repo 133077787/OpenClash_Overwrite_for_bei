@@ -109,10 +109,10 @@ build_full() {
   {
     render_general "$name"
     printf '\n#!ENV = EN_KEY\n'
-    printf '\n# ── 完整配置形态：切到自建配置，并定时拉取 ──\n'
-    printf '# CONFIG_FILE 只接受 /etc/openclash/ 下的普通文件；先切路径，再让 DOWNLOAD_FILE 落盘\n'
+    printf '\n# ── 完整配置形态：切到自建配置；不在配置文件缺失时拉一次，不自动覆盖 ──\n'
+    printf '# CONFIG_FILE 只接受 /etc/openclash/ 下的普通文件；先切路径，再由 DOWNLOAD_FILE 落盘；cron=0 即不注册计划任务\n'
     printf 'CONFIG_FILE = %s\n' "$cfg_path"
-    printf 'DOWNLOAD_FILE = url=%s/dist/yaml/%s, path=%s, cron=0 6 * * *, force=true, restart=true\n' \
+    printf 'DOWNLOAD_FILE = url=%s/dist/yaml/%s, path=%s, cron=0, force=false\n' \
       "$RAW_BASE" "$CONFIG_BASENAME" "$cfg_path"
     printf '\n[Overwrite]\n'
     printf '# 把机场订阅链接写进完整配置的 proxy-providers.sub.url（EN_KEY 来自模块的 param / #!ENV）\n'

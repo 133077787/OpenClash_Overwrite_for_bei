@@ -142,7 +142,29 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
    # 期望: /etc/openclash/config/OCB_for_bei_full.yaml
    ```
 
+### 没有定时任务，配置靠手动更新
+
+`DOWNLOAD_FILE` 写的是 `cron=0, force=false`：
+
+- 只在配置文件**不存在**时拉一次，之后不会自动覆盖你手上的版本
+- 更新配置就手动下载 + 重启：
+
+  ```sh
+  curl -fsSL -o /etc/openclash/config/OCB_for_bei_full.yaml \
+    https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/yaml/OCB_for_bei_full.yaml
+  /etc/init.d/openclash restart
+  ```
+
+节点订阅不用手动管，`proxy-providers.interval: 86400` 每 24 小时自己更新一次；
+想立刻拉一遍就重启插件。
+
+> 早先的版本把 `cron=0 6 * * *` 写进了 `DOWNLOAD_FILE`，OpenClash 因此在计划任务里注册了
+> `0 6 * * * ... #openclash-overwrite-download`。该字段已去掉；重启后如果那条还在，
+> 到「系统 → 计划任务」手动删掉带 `#openclash-overwrite-download` 的那一行。
+
 > 完整形态依赖 `DOWNLOAD_FILE` 成功。第一次启用时如果下载失败，插件会没有可用配置——先确认路由器能访问 GitHub，或把 `profiles/full.env` 里的 `RAW_BASE` 换成镜像再重新构建。
+> 另外别在路由器上直接改模块文件（例如加 `gh-proxy` 前缀），点「刷新」会被覆盖回直连地址。
+
 
 ## 策略组
 

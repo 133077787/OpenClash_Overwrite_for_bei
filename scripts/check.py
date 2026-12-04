@@ -143,8 +143,10 @@ def parse_general(label: str, lines: list[str]) -> dict[str, str]:
     return general
 
 
-def validate_doc(label: str, doc: dict) -> None:
+def validate_doc(label: str, doc: dict, require_providers: bool = False) -> None:
     """对一份（覆写段或完整配置）的结构化内容做检查。"""
+    if require_providers and not doc.get("proxy-providers"):
+        err(label, "proxy-providers 缺失或为空 —— 完整配置形态没有节点来源")
     providers = doc.get("rule-providers") or {}
     groups = doc.get("proxy-groups") or []
     rules = doc.get("rules") or []
@@ -262,12 +264,12 @@ def load_yaml(label: str, text: str) -> dict | None:
     return {(k.rstrip("!") if isinstance(k, str) else k): v for k, v in doc.items()}
 
 
-def check_yaml_file(path: Path) -> None:
+def check_yaml_file(path: Path, require_providers: bool = False) -> None:
     label = f"dist/yaml/{path.name}"
     WATCHED_YAML.add(path.name)
     doc = load_yaml(label, path.read_text(encoding="utf-8"))
     if doc is not None:
-        validate_doc(label, doc)
+        validate_doc(label, doc, require_providers)
 
 
 def check_conf(path: Path, dist: Path) -> None:
@@ -306,7 +308,7 @@ def check_conf(path: Path, dist: Path) -> None:
         if not target.exists():
             err(label, f"CONFIG_FILE 指向的 yaml 不在 dist/yaml/ 里: {target.name}")
         else:
-            check_yaml_file(target)
+            check_yaml_file(target, require_providers=True)
 
 
 def main() -> int:

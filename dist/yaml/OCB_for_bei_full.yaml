@@ -73,8 +73,8 @@ proxy-providers:
   sub:
     type: http
     url: "url"
-    # 机场订阅一般 1 小时更新一次足够，太频繁只是在浪费请求
-    interval: 3600
+    # 订阅 24 小时更新一次；想立刻生效就重启插件（启动时会重新拉取）
+    interval: 86400
     path: "./proxy_provider/sub.yaml"
     # 订阅地址常是内网/直连可达的站点，走 DIRECT 最稳
     proxy: DIRECT
