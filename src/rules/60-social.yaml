@@ -1,0 +1,16 @@
+# ── 8. 社交通讯 ──────────────────────────────────────────────────
+# 域名 + 落地 IP 双写：Telegram / X / Meta 大量连接是纯 IP，域名规则兜不住，
+# 纯 IP 规则必须带 no-resolve，否则会触发一次多余的 DNS 解析。
+- RULE-SET,telegram,💬 Telegram
+- RULE-SET,telegram_ip,💬 Telegram,no-resolve
+- RULE-SET,twitter,🐦 X
+- RULE-SET,twitter_ip,🐦 X,no-resolve
+- RULE-SET,facebook,📘 Meta
+- RULE-SET,facebook_ip,📘 Meta,no-resolve
+- DOMAIN-SUFFIX,discord.com,🎮 Discord
+- DOMAIN-SUFFIX,discord.gg,🎮 Discord
+- DOMAIN-SUFFIX,discordapp.com,🎮 Discord
+- DOMAIN-SUFFIX,discordapp.net,🎮 Discord
+- DOMAIN-SUFFIX,discord.media,🎮 Discord
+# WhatsApp / Line / Signal 等长尾，放在具体服务之后，避免抢匹配
+- RULE-SET,category_im,📨 即时通讯

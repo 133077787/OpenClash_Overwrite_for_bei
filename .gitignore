@@ -1,0 +1,9 @@
+# 构建产物（dist/）是仓库的一部分，OpenClash 直接订阅它，所以不能忽略
+.DS_Store
+*.log
+.tmp/
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/

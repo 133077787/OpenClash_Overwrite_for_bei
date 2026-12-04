@@ -1,0 +1,15 @@
+# ── 6. AI 服务 ───────────────────────────────────────────────────
+# 三家拆开：OpenAI 对 IP 地区最敏感，Claude 次之，Gemini 看账号地区。
+# 先按服务精确匹配，再交给 category-ai-!cn 收剩余的长尾 AI 站点。
+- RULE-SET,openai,🤖 ChatGPT
+- DOMAIN-SUFFIX,chatgpt.com,🤖 ChatGPT
+- DOMAIN-SUFFIX,oaistatic.com,🤖 ChatGPT
+- DOMAIN-SUFFIX,oaiusercontent.com,🤖 ChatGPT
+- DOMAIN-SUFFIX,claude.ai,🧠 Claude
+- DOMAIN-SUFFIX,anthropic.com,🧠 Claude
+- DOMAIN-SUFFIX,claudeusercontent.com,🧠 Claude
+- RULE-SET,google_gemini,✨ Gemini
+- DOMAIN-SUFFIX,gemini.google.com,✨ Gemini
+- DOMAIN-SUFFIX,copilot.microsoft.com,🛠 AI 其他
+- DOMAIN-SUFFIX,perplexity.ai,🛠 AI 其他
+- RULE-SET,category_ai,🛠 AI 其他

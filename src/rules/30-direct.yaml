@@ -1,0 +1,18 @@
+# ── 3. 直连纠正 ──────────────────────────────────────────────────
+# 自己维护的白名单，插在所有服务规则之前：命中即直连，优先级最高。
+# 要加白某个域名/网段，优先改上游列表或用「🎯 全球直连」组，而不是改这里。
+- RULE-SET,custom_direct_domain,🎯 全球直连
+- RULE-SET,custom_direct_ip,🎯 全球直连,no-resolve
+
+# ── 4. 下载 / PT / 游戏 CDN：不许吃代理线路 ──────────────────────
+# PCDN 放最前面，避免被后面的游戏或大陆规则抢走。
+- RULE-SET,pcdn,📥 下载直连
+- RULE-SET,steam_cdn_domain,📥 下载直连
+- RULE-SET,steam_cdn_ip,📥 下载直连,no-resolve
+- RULE-SET,category_game_download,📥 下载直连
+- RULE-SET,category_public_tracker,📥 下载直连
+
+# ── 5. 国内专线 / 国服游戏 ───────────────────────────────────────
+# google-cn 是 Google 在国内的落地（fonts、gstatic 等），直连才快。
+- RULE-SET,google_cn,🎯 全球直连
+- RULE-SET,steam_cdn_cn,🎯 全球直连

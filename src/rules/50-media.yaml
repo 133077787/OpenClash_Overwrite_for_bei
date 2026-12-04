@@ -1,0 +1,27 @@
+# ── 7. 流媒体 ────────────────────────────────────────────────────
+- RULE-SET,youtube,📺 YouTube
+- RULE-SET,netflix,🎬 Netflix
+- RULE-SET,netflix_ip,🎬 Netflix,no-resolve
+- RULE-SET,disney,🏰 Disney+
+- RULE-SET,hbo,🎥 HBO Max
+- RULE-SET,primevideo,📽 Prime Video
+- RULE-SET,apple_tvplus,🍎 Apple TV+
+- RULE-SET,spotify,🎵 Spotify
+- RULE-SET,tiktok,📱 TikTok
+- RULE-SET,category_media,🎞 国外媒体
+
+# 日区二次元：DMM / Abema / Niconico 都要日本原生 IP
+- RULE-SET,bahamut,⛩ 日区二次元
+- DOMAIN-SUFFIX,dmm.co.jp,⛩ 日区二次元
+- DOMAIN-SUFFIX,dmm.com,⛩ 日区二次元
+- DOMAIN-SUFFIX,abema.tv,⛩ 日区二次元
+- DOMAIN-SUFFIX,nicovideo.jp,⛩ 日区二次元
+- DOMAIN-SUFFIX,nimg.jp,⛩ 日区二次元
+
+# 国内视频：默认直连；要看港澳台番剧就把「🎐 Bilibili」组切到台湾/香港
+- DOMAIN-SUFFIX,bilibili.com,🎐 Bilibili
+- DOMAIN-SUFFIX,bilibili.tv,🎐 Bilibili
+- DOMAIN-SUFFIX,bilivideo.com,🎐 Bilibili
+- DOMAIN-SUFFIX,bilivideo.cn,🎐 Bilibili
+- DOMAIN-SUFFIX,hdslb.com,🎐 Bilibili
+- DOMAIN-SUFFIX,b23.tv,🎐 Bilibili

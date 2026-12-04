@@ -1,0 +1,224 @@
+# proxy-groups 全量替换（proxy-groups!）。
+# 为什么敢全量替换：rules! 同样全量替换，订阅自带的策略组已经没有任何规则引用，
+# 留着只会多出几十个无人使用的组和测速任务。节点本身仍来自订阅：
+# 区域组和自动/手动组用 include-all 吸收全部节点（含 proxy-providers 里的）。
+#
+# 区的 filter 全部是 RE2 兼容写法（只用 (?i) 和 | 分组，不写 (?=...) 前瞻），
+# 因为内核 filter 走 Go regexp；"排除"统一交给 exclude-filter，不靠负向前瞻。
+proxy-groups!:
+  # ── 入口 ──────────────────────────────────────────────────────
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "⚡ 自动选择"
+      - "✋ 手动选择"
+      - "🏙 香港节点"
+      - "🏝 台湾节点"
+      - "🗼 日本节点"
+      - "🦁 新加坡节点"
+      - "🗽 美国节点"
+      - "🌏 其他地区"
+      - "DIRECT"
+
+  - name: "⚡ 自动选择"
+    type: url-test
+    include-all: true
+    exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "✋ 手动选择"
+    type: select
+    include-all: true
+    exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+
+  # ── 地区 ──────────────────────────────────────────────────────
+  - name: "🏙 香港节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "🏝 台湾节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "🗼 日本节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "🦁 新加坡节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "🗽 美国节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  - name: "🌏 其他地区"
+    type: url-test
+    include-all: true
+    exclude-filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong|台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b|日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b|新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b|美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b|剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+    url: "https://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    lazy: true
+
+  # ── AI：按服务拆开，别让一个组串味 ──────────────────────────────
+  - name: "🤖 ChatGPT"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "🚀 节点选择", "DIRECT"]
+
+  - name: "🧠 Claude"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🚀 节点选择", "DIRECT"]
+
+  - name: "✨ Gemini"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "🚀 节点选择", "DIRECT"]
+
+  - name: "🛠 AI 其他"
+    type: select
+    proxies: ["🗽 美国节点", "🦁 新加坡节点", "🗼 日本节点", "🚀 节点选择", "DIRECT"]
+
+  # ── 流媒体 ────────────────────────────────────────────────────
+  - name: "📺 YouTube"
+    type: select
+    proxies: ["🦁 新加坡节点", "🏙 香港节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "🚀 节点选择"]
+
+  - name: "🎬 Netflix"
+    type: select
+    proxies: ["🦁 新加坡节点", "🏙 香港节点", "🗼 日本节点", "🏝 台湾节点", "🗽 美国节点", "🚀 节点选择"]
+
+  - name: "🏰 Disney+"
+    type: select
+    proxies: ["🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🗼 日本节点", "🏝 台湾节点", "🚀 节点选择"]
+
+  - name: "🎥 HBO Max"
+    type: select
+    proxies: ["🦁 新加坡节点", "🗽 美国节点", "🏙 香港节点", "🏝 台湾节点", "🚀 节点选择"]
+
+  - name: "📽 Prime Video"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🚀 节点选择"]
+
+  - name: "🍎 Apple TV+"
+    type: select
+    proxies: ["🏙 香港节点", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🚀 节点选择"]
+
+  - name: "🎵 Spotify"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "🚀 节点选择"]
+
+  - name: "📱 TikTok"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🚀 节点选择"]
+
+  - name: "🎐 Bilibili"
+    type: select
+    proxies: ["DIRECT", "🏝 台湾节点", "🏙 香港节点", "🚀 节点选择"]
+
+  - name: "⛩ 日区二次元"
+    type: select
+    proxies: ["🗼 日本节点", "🚀 节点选择", "🏙 香港节点"]
+
+  - name: "🎞 国外媒体"
+    type: select
+    proxies: ["🦁 新加坡节点", "🗽 美国节点", "🏙 香港节点", "🗼 日本节点", "🚀 节点选择"]
+
+  # ── 社交通讯 ──────────────────────────────────────────────────
+  - name: "📨 即时通讯"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🗼 日本节点", "🚀 节点选择"]
+
+  - name: "💬 Telegram"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🚀 节点选择"]
+
+  - name: "🐦 X"
+    type: select
+    proxies: ["🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🚀 节点选择"]
+
+  - name: "📘 Meta"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🗼 日本节点", "🚀 节点选择"]
+
+  - name: "🎮 Discord"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🚀 节点选择"]
+
+  # ── 平台 / 支付 / 游戏 ────────────────────────────────────────
+  - name: "🐙 GitHub"
+    type: select
+    proxies: ["🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🚀 节点选择"]
+
+  - name: "🔍 谷歌服务"
+    type: select
+    proxies: ["🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🚀 节点选择"]
+
+  - name: "☁ 微软服务"
+    type: select
+    proxies: ["DIRECT", "🚀 节点选择", "🏙 香港节点", "🗽 美国节点"]
+
+  - name: "🍏 苹果服务"
+    type: select
+    proxies: ["DIRECT", "🚀 节点选择", "🏙 香港节点", "🗽 美国节点"]
+
+  - name: "💳 支付金融"
+    type: select
+    proxies: ["🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🚀 节点选择", "DIRECT"]
+
+  - name: "🛒 海外购物"
+    type: select
+    proxies: ["🗽 美国节点", "🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🚀 节点选择"]
+
+  - name: "🕹 游戏平台"
+    type: select
+    proxies: ["🏙 香港节点", "🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🚀 节点选择"]
+
+  # ── 特殊用途 ──────────────────────────────────────────────────
+  # 下载直连：BT/PT、Steam CDN、游戏下载站。要临时走代理就把 🚀 提到第一位
+  - name: "📥 下载直连"
+    type: select
+    proxies: ["DIRECT", "🚀 节点选择"]
+
+# >>> ADBLOCK
+  # 广告拦截：误杀时切 DIRECT 放行，不用改模块
+  - name: "🛑 广告拦截"
+    type: select
+    proxies: ["REJECT", "DIRECT"]
+# <<< ADBLOCK
+
+  # 全球直连：所有"直连"规则都指向这里，需要全局反代时一键切 🚀
+  - name: "🎯 全球直连"
+    type: select
+    proxies: ["DIRECT", "🚀 节点选择"]
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies: ["🚀 节点选择", "⚡ 自动选择", "🎯 全球直连"]

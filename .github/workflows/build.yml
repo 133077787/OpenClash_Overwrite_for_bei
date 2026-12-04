@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    # 只监听源码变化；dist 不在列表里，所以机器人回写产物不会再次触发
+    paths:
+      - "src/**"
+      - "profiles/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "profiles/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Build dist
+        run: bash scripts/build.sh
+
+      - name: Validate
+        run: python3 scripts/check.py
+
+      - name: Build without adblock (sanity)
+        run: ADBLOCK=0 bash scripts/build.sh
+
+      - name: Restore default dist
+        run: bash scripts/build.sh
+
+      - name: Commit dist
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if git diff --quiet --cached; then
+            echo "dist 无变化"
+          else
+            git commit -m "chore: rebuild dist from src"
+            git push
+          fi

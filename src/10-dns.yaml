@@ -1,0 +1,65 @@
+# DNS 全量接管：ENABLE_CUSTOM_DNS=0 让插件不写 nameserver/fallback，
+# 这里给的就是最终生效值。原则（官方指南 09-settings-dns-ac-ipv6.md §11.3.1）：
+#   Fake-IP 下 nameserver 只负责"直连类域名"，非直连域名交给远端节点解析，
+#   所以只放国内 DoH、不配 fallback —— 既无泄露，CDN 命中也更准。
+# 刻意不写 nameserver-policy / geosite 引用：本模块的规则全部走 rule-providers，
+# 不依赖 geosite.dat，Geo 数据没下全也能正常启动。
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  use-hosts: true
+  respect-rules: false
+  # 只用于解析 DoH 主机名，必须是 IP
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 1.1.1.1
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  # 解析机场节点 server 域名用，同样走国内 DoH
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  # 这些域名不要 Fake-IP：局域网设备、NTP、STUN、游戏 NAT、智能家居、DDNS 探测
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.local"
+    - "localhost.ptlogin2.qq.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+    - "+.ntp.org.cn"
+    - "ntp.aliyun.com"
+    - "ntp.tencent.com"
+    - "time1.cloud.tencent.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.turn.*.*"
+    - "stun.*.*"
+    - "www.msftconnecttest.com"
+    - "www.msftncsi.com"
+    - "dns.msftncsi.com"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "+.push.apple.com"
+    - "+.mijia.cloud"
+    - "+.mi.com"
+    - "+.xiaomi.com"
+    - "+.oray.com"
+    - "+.sunlogin.net"
+    - "+.hicloud.com"
+    - "router.asus.com"
+    - "routerlogin.net"
+    - "+.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "+.xboxlive.com"
+    - "xbox.*.microsoft.com"
+    - "+.battlenet.com.cn"
+    - "+.blizzard.com"
+    - "ip.sb"
+    - "myip.ipip.net"
+    - "4.ipw.cn"

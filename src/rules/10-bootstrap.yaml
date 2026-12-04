@@ -1,0 +1,10 @@
+# ── 1. 内网与私有地址 ────────────────────────────────────────────
+# 必须最先命中：否则局域网设备互访、投屏、NAS 会被拉进内核。
+- RULE-SET,private_domain,🎯 全球直连
+- RULE-SET,private_ip,🎯 全球直连,no-resolve
+- DOMAIN-SUFFIX,lan,🎯 全球直连
+- DOMAIN-SUFFIX,local,🎯 全球直连
+- IP-CIDR,127.0.0.0/8,🎯 全球直连,no-resolve
+- IP-CIDR,10.0.0.0/8,🎯 全球直连,no-resolve
+- IP-CIDR,172.16.0.0/12,🎯 全球直连,no-resolve
+- IP-CIDR,192.168.0.0/16,🎯 全球直连,no-resolve
