@@ -1,0 +1,872 @@
+# 完整配置形态，由 scripts/build.sh 从 src/ 渲染生成，不要手改。
+# 端口 / 运行模式 / TUN / Sniffer 仍由 OpenClash 的 yml_change.sh 写入，这里不重复。
+# DNS 全量接管：ENABLE_CUSTOM_DNS=0 让插件不写 nameserver/fallback，
+# 这里给的就是最终生效值。原则（官方指南 09-settings-dns-ac-ipv6.md §11.3.1）：
+#   Fake-IP 下 nameserver 只负责"直连类域名"，非直连域名交给远端节点解析，
+#   所以只放国内 DoH、不配 fallback —— 既无泄露，CDN 命中也更准。
+# 刻意不写 nameserver-policy / geosite 引用：本模块的规则全部走 rule-providers，
+# 不依赖 geosite.dat，Geo 数据没下全也能正常启动。
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  use-hosts: true
+  respect-rules: false
+  # 只用于解析 DoH 主机名，必须是 IP
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 1.1.1.1
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  # 解析机场节点 server 域名用，同样走国内 DoH
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  # 这些域名不要 Fake-IP：局域网设备、NTP、STUN、游戏 NAT、智能家居、DDNS 探测
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.local"
+    - "localhost.ptlogin2.qq.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+    - "+.ntp.org.cn"
+    - "ntp.aliyun.com"
+    - "ntp.tencent.com"
+    - "time1.cloud.tencent.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.turn.*.*"
+    - "stun.*.*"
+    - "www.msftconnecttest.com"
+    - "www.msftncsi.com"
+    - "dns.msftncsi.com"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "+.push.apple.com"
+    - "+.mijia.cloud"
+    - "+.mi.com"
+    - "+.xiaomi.com"
+    - "+.oray.com"
+    - "+.sunlogin.net"
+    - "+.hicloud.com"
+    - "router.asus.com"
+    - "routerlogin.net"
+    - "+.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "+.xboxlive.com"
+    - "xbox.*.microsoft.com"
+    - "+.battlenet.com.cn"
+    - "+.blizzard.com"
+    - "ip.sb"
+    - "myip.ipip.net"
+    - "4.ipw.cn"
+
+# 订阅槽位：共 3 个，url 由 __full3.conf 的 [Overwrite] 段注入 $EN_KEY_N
+proxy-providers:
+  # 单个订阅槽位的模板：build.sh 按 SUB_SLOTS 复制成 sub1..subN，
+  # 把 sub1 换成槽位名、S1· 换成节点名前缀（多订阅时用于隔离同名节点）。
+  # url 留占位符 "url"，由 _full*.conf 的 [Overwrite] 段 ruby_map_edit 注入 $EN_KEY_N。
+  sub1:
+    type: http
+    url: "url"
+    # 机场订阅 1 小时更新一次足够，太频繁只是浪费请求
+    interval: 3600
+    # path 必须唯一，否则多个槽位会互相覆盖缓存文件
+    path: "./proxy_provider/sub1.yaml"
+    # 订阅地址常是内网/直连可达的站点，走 DIRECT 最稳
+    proxy: DIRECT
+    # 过滤机场塞进订阅里的"剩余流量 / 到期时间 / 官网地址"类信息节点。
+    # 内核正则走 Go RE2，不支持前瞻，所以用 exclude-filter 而不是 filter 的负向写法。
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)"
+    health-check:
+      enable: true
+      # 官方推荐的两个地址之一；实测该机场的节点连 cp.cloudflare.com 会 RST
+      url: "http://www.gstatic.com/generate_204"
+      interval: 600
+      expected-status: 204
+    override:
+      udp: true
+      # 多订阅时给节点名加固定前缀，避免两个机场出现同名节点导致覆盖
+      additional-prefix: "S1·"
+
+  # 单个订阅槽位的模板：build.sh 按 SUB_SLOTS 复制成 sub1..subN，
+  # 把 sub2 换成槽位名、S2· 换成节点名前缀（多订阅时用于隔离同名节点）。
+  # url 留占位符 "url"，由 _full*.conf 的 [Overwrite] 段 ruby_map_edit 注入 $EN_KEY_N。
+  sub2:
+    type: http
+    url: "url"
+    # 机场订阅 1 小时更新一次足够，太频繁只是浪费请求
+    interval: 3600
+    # path 必须唯一，否则多个槽位会互相覆盖缓存文件
+    path: "./proxy_provider/sub2.yaml"
+    # 订阅地址常是内网/直连可达的站点，走 DIRECT 最稳
+    proxy: DIRECT
+    # 过滤机场塞进订阅里的"剩余流量 / 到期时间 / 官网地址"类信息节点。
+    # 内核正则走 Go RE2，不支持前瞻，所以用 exclude-filter 而不是 filter 的负向写法。
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)"
+    health-check:
+      enable: true
+      # 官方推荐的两个地址之一；实测该机场的节点连 cp.cloudflare.com 会 RST
+      url: "http://www.gstatic.com/generate_204"
+      interval: 600
+      expected-status: 204
+    override:
+      udp: true
+      # 多订阅时给节点名加固定前缀，避免两个机场出现同名节点导致覆盖
+      additional-prefix: "S2·"
+
+  # 单个订阅槽位的模板：build.sh 按 SUB_SLOTS 复制成 sub1..subN，
+  # 把 sub3 换成槽位名、S3· 换成节点名前缀（多订阅时用于隔离同名节点）。
+  # url 留占位符 "url"，由 _full*.conf 的 [Overwrite] 段 ruby_map_edit 注入 $EN_KEY_N。
+  sub3:
+    type: http
+    url: "url"
+    # 机场订阅 1 小时更新一次足够，太频繁只是浪费请求
+    interval: 3600
+    # path 必须唯一，否则多个槽位会互相覆盖缓存文件
+    path: "./proxy_provider/sub3.yaml"
+    # 订阅地址常是内网/直连可达的站点，走 DIRECT 最稳
+    proxy: DIRECT
+    # 过滤机场塞进订阅里的"剩余流量 / 到期时间 / 官网地址"类信息节点。
+    # 内核正则走 Go RE2，不支持前瞻，所以用 exclude-filter 而不是 filter 的负向写法。
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)"
+    health-check:
+      enable: true
+      # 官方推荐的两个地址之一；实测该机场的节点连 cp.cloudflare.com 会 RST
+      url: "http://www.gstatic.com/generate_204"
+      interval: 600
+      expected-status: 204
+    override:
+      udp: true
+      # 多订阅时给节点名加固定前缀，避免两个机场出现同名节点导致覆盖
+      additional-prefix: "S3·"
+
+# rule-providers：覆写形态用 rule-providers! 强制替换（订阅自带的规则集已无引用，留着只会白下载），
+# 完整配置形态里就是普通键。format: mrs 需要内核支持（OpenClash dev / mihomo 1.18+）。
+# 不写 path 字段，由内核按默认目录管理，避免 ./ruleset 相对路径在 OpenClash 下跑偏。
+rule-providers:
+  # ── 内网 / 私有地址 ──
+  private_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
+  private_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"
+
+  # ── 中国大陆 ──
+  cn_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+  cn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+  google_cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-cn.mrs"
+  steam_cdn_cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs"
+
+  # ── AI ──
+  openai:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs"
+  google_gemini:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs"
+  category_ai:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs"
+
+  # ── 流媒体 ──
+  youtube:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs"
+  netflix:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"
+  netflix_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs"
+  disney:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs"
+  hbo:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs"
+  primevideo:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs"
+  apple_tvplus:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.mrs"
+  spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs"
+  tiktok:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs"
+  bahamut:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs"
+  category_media:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-entertainment.mrs"
+
+  # ── 敏感内容 ──
+  # category-porn 是 geosite 的成人内容分类，约 50 KB，比自己维护省事。
+  category_nsfw:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-porn.mrs"
+
+  # ── 社交通讯 ──
+  telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"
+  telegram_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"
+  twitter:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs"
+  twitter_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.mrs"
+  facebook:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs"
+  facebook_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.mrs"
+  category_im:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-communication.mrs"
+  # 注意：geosite 的 facebook 分类里不含 instagram，两者是独立分类。
+  # 不单独列出来的话，IG 会一路漏到 gfw 规则集，跟 FB 走到不同的出口。
+  instagram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs"
+
+  # ── 平台 / 支付 / 游戏 ──
+  github:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs"
+  microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"
+  google_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs"
+  paypal:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs"
+  steam:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs"
+  category_games:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games.mrs"
+  gfw:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs"
+
+  # ── 下载 / PT / CDN：一律直连，别让 BT 和游戏下载吃掉线路 ──
+  category_game_download:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs"
+  category_public_tracker:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-public-tracker.mrs"
+  steam_cdn_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Steam_CDN_Domain.mrs"
+  steam_cdn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Steam_CDN_IP.mrs"
+  pcdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Lanlan13-14/Rules/main/pcdn.list"
+
+  # ── 直连 / 代理纠正（这两个列表是自己加白/加黑的第一入口） ──
+  custom_direct_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Direct_Domain.mrs"
+  custom_direct_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Direct_IP.mrs"
+  custom_proxy_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Proxy_Domain.mrs"
+  custom_proxy_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Proxy_IP.mrs"
+
+  # geosite 的广告分类单独取一份 mrs，这样规则里不需要写 GEOSITE，
+  # 也就不依赖 geosite.dat 是否存在。
+  category_ads:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
+  # REIJI007 每 20 分钟构建一次的广告域名表，用 mrs 省内存。
+  # 若内核报 provider 解析失败，改用 behavior: classical + format: yaml +
+  # url .../adblock_reject.yaml（作者 README 给的写法）。
+  adblock:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    url: "https://raw.githubusercontent.com/REIJI007/AdBlock_Rule_For_Clash/main/adblock_reject.mrs"
+
+# proxy-groups：覆写形态用 proxy-groups! 强制替换，完整配置形态里就是普通键。
+# 为什么敢全量替换：规则同样全量替换，订阅自带的策略组已经没有任何规则引用，
+# 留着只会多出几十个无人使用的组和测速任务。节点本身仍来自订阅：
+# 区域组和自动/手动组用 include-all 吸收全部节点（含 proxy-providers 里的）。
+#
+# 区的 filter 全部是 RE2 兼容写法（只用 (?i) 和 | 分组，不写 (?=...) 前瞻），
+# 因为内核 filter 走 Go regexp；"排除"统一交给 exclude-filter，不靠负向前瞻。
+#
+# 每个 select 组都铺满同一套菜单，方便在面板里直接换去向：
+#   ⚡ 自动选择 / ✋ 手动选择 / 🏙 香港 / 🏝 台湾 / 🗼 日本 / 🦁 新加坡 /
+#   🗽 美国 / 🌏 其他地区 / DIRECT / REJECT
+# 差别只在"谁排第一"——第一项就是默认去向。REJECT 一律放最后，避免误选直接把服务打死。
+proxy-groups:
+  # ── 入口 ──────────────────────────────────────────────────────
+  - name: "🚀 节点选择"
+    type: select
+    proxies: ["⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "⚡ 自动选择"
+    type: url-test
+    include-all: true
+    exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "✋ 手动选择"
+    type: select
+    include-all: true
+    exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+
+  # ── 地区 ──────────────────────────────────────────────────────
+  - name: "🏙 香港节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🏝 台湾节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🗼 日本节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🦁 新加坡节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🗽 美国节点"
+    type: url-test
+    include-all: true
+    filter: '(?i)(美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🌏 其他地区"
+    type: url-test
+    include-all: true
+    exclude-filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong|台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b|日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b|新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b|美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b|剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  # ── AI：按服务拆开，别让一个组串味 ──────────────────────────────
+  - name: "🤖 ChatGPT"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🧠 Claude"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "✨ Gemini"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🛠 AI 其他"
+    type: select
+    proxies: ["🗽 美国节点", "🦁 新加坡节点", "🗼 日本节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # ── 流媒体 ────────────────────────────────────────────────────
+  # Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 合并到「🎞 国外媒体」。
+  # 这五家都是"整站要求原生 IP"的类型，拆成五个组只是多五份维护成本；
+  # 需要某家单独换区时，切「🎞 国外媒体」一个组就够。
+  - name: "📺 YouTube"
+    type: select
+    proxies: ["🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🎵 Spotify"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "📱 TikTok"
+    type: select
+    proxies: ["🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🎐 Bilibili"
+    type: select
+    proxies: ["DIRECT", "🏝 台湾节点", "🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "REJECT"]
+
+  - name: "⛩ 日区二次元"
+    type: select
+    proxies: ["🗼 日本节点", "🏙 香港节点", "🏝 台湾节点", "🦁 新加坡节点", "🗽 美国节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🎞 国外媒体"
+    type: select
+    proxies: ["🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "🗼 日本节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # ── 社交通讯 ──────────────────────────────────────────────────
+  - name: "📨 即时通讯"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🗼 日本节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "💬 Telegram"
+    type: select
+    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🐦 X"
+    type: select
+    proxies: ["🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "📘 Meta"
+    type: select
+    proxies: ["🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🎮 Discord"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # NSFW 单独成组：这类站点对 IP 地区比普通站点更敏感（日站要日本 IP、欧美站要欧美 IP），
+  # 混在「🚀 节点选择」里只能整组切，单独一组就能各站各走。
+  - name: "🔞 NSFW"
+    type: select
+    proxies: ["🗽 美国节点", "🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # ── 平台 / 支付 / 游戏 ────────────────────────────────────────
+  - name: "🐙 GitHub"
+    type: select
+    proxies: ["🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🔍 谷歌服务"
+    type: select
+    proxies: ["🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # FCM 单独成组：它是长连接（mtalk 的 TCP 5228/5229/5230），节点抖一次就断，
+  # 表现是通知延迟几分钟甚至收不到。单独成组后可以钉死在一个稳的出口上，
+  # 不影响其它 Google 服务，也不用为了推送把整个「🔍 谷歌服务」换掉。
+  # 默认 DIRECT：直连最稳、不占代理带宽；推送异常时手动切到 🚀 或香港节点。
+  - name: "📲 谷歌 FCM"
+    type: select
+    proxies: ["DIRECT", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "🌏 其他地区", "REJECT"]
+
+  - name: "☁ 微软服务"
+    type: select
+    proxies: ["DIRECT", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🌏 其他地区", "REJECT"]
+
+  - name: "🍏 苹果服务"
+    type: select
+    proxies: ["DIRECT", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🌏 其他地区", "REJECT"]
+
+  - name: "💳 支付金融"
+    type: select
+    proxies: ["🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🛒 海外购物"
+    type: select
+    proxies: ["🗼 日本节点", "🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  - name: "🕹 游戏平台"
+    type: select
+    proxies: ["🏙 香港节点", "🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+
+  # ── 特殊用途 ──────────────────────────────────────────────────
+  # 下载直连：BT/PT、Steam CDN、游戏下载站。要临时走代理就把某个地区组提到第一位
+  - name: "📥 下载直连"
+    type: select
+    proxies: ["DIRECT", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🌏 其他地区", "REJECT"]
+
+  # 广告拦截：只给 REJECT / DIRECT 两个选项。
+  # 这里不放节点组——误选一个地区就等于把广告全部放行，代价太大；
+  # 要放行就切 DIRECT，足够排查误杀。
+  - name: "🛑 广告拦截"
+    type: select
+    proxies: ["REJECT", "DIRECT"]
+
+  # 全球直连：所有"直连"规则都指向这里，需要全局反代时一键切某个地区
+  - name: "🎯 全球直连"
+    type: select
+    proxies: ["DIRECT", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🌏 其他地区", "REJECT"]
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies: ["🚀 节点选择", "⚡ 自动选择", "✋ 手动选择", "🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🌏 其他地区", "DIRECT", "REJECT"]
+
+rules:
+  # ── 1. 内网与私有地址 ────────────────────────────────────────────
+  # 必须最先命中：否则局域网设备互访、投屏、NAS 会被拉进内核。
+  - RULE-SET,private_domain,🎯 全球直连
+  - RULE-SET,private_ip,🎯 全球直连,no-resolve
+  - DOMAIN-SUFFIX,lan,🎯 全球直连
+  - DOMAIN-SUFFIX,local,🎯 全球直连
+  - IP-CIDR,127.0.0.0/8,🎯 全球直连,no-resolve
+  - IP-CIDR,10.0.0.0/8,🎯 全球直连,no-resolve
+  - IP-CIDR,172.16.0.0/12,🎯 全球直连,no-resolve
+  - IP-CIDR,192.168.0.0/16,🎯 全球直连,no-resolve
+  # ── 1.5 Cloudflare 人机验证 ──────────────────────────────────────
+  # 位置刻意极度靠前（仅次于内网、早于广告拦截）：这个域名一旦被任何服务规则
+  # 或广告表抢走，表现就是站点报"被阻止安全验证过程，需检查是否阻止了
+  # challenges.cloudflare.com"，页面永远过不了验证。
+  #
+  # 目标组选「🚀 节点选择」而不是 DIRECT：Turnstile 的 token 与客户端出口 IP 绑定，
+  # 页面走代理时必须让验证请求也从同一个出口出去，直连会造成 IP 不一致而验证失败。
+  # 前提是该组当前节点能连通这个域名——节点不通时改规则无效。
+  - DOMAIN-SUFFIX,challenges.cloudflare.com,🚀 节点选择
+  # ── 2. 广告与追踪 ────────────────────────────────────────────────
+  # 两份来源叠加：REIJI007 的高频更新域名表 + geosite 的 category-ads-all。
+  # 误杀时在运行状态页把「🛑 广告拦截」组切到 DIRECT 即可放行，不用改模块。
+  # ADBLOCK=0 构建时本文件整段不参与拼装。
+  - RULE-SET,adblock,🛑 广告拦截
+  - RULE-SET,category_ads,🛑 广告拦截
+  # ── 3. 直连纠正 ──────────────────────────────────────────────────
+  # 自己维护的白名单，插在所有服务规则之前：命中即直连，优先级最高。
+  # 要加白某个域名/网段，优先改上游列表或用「🎯 全球直连」组，而不是改这里。
+  - RULE-SET,custom_direct_domain,🎯 全球直连
+  - RULE-SET,custom_direct_ip,🎯 全球直连,no-resolve
+
+  # ── 4. 下载 / PT / 游戏 CDN：不许吃代理线路 ──────────────────────
+  # PCDN 放最前面，避免被后面的游戏或大陆规则抢走。
+  - RULE-SET,pcdn,📥 下载直连
+  - RULE-SET,steam_cdn_domain,📥 下载直连
+  - RULE-SET,steam_cdn_ip,📥 下载直连,no-resolve
+  - RULE-SET,category_game_download,📥 下载直连
+  - RULE-SET,category_public_tracker,📥 下载直连
+
+  # ── 5. 国内专线 / 国服游戏 ───────────────────────────────────────
+  # google-cn 是 Google 在国内的落地（fonts、gstatic 等），直连才快。
+  - RULE-SET,google_cn,🎯 全球直连
+  - RULE-SET,steam_cdn_cn,🎯 全球直连
+  # ── 6. AI 服务 ───────────────────────────────────────────────────
+  # 三家拆开：OpenAI 对 IP 地区最敏感，Claude 次之，Gemini 看账号地区。
+  # 先按服务精确匹配，再交给 category-ai-!cn 收剩余的长尾 AI 站点。
+  - RULE-SET,openai,🤖 ChatGPT
+  - DOMAIN-SUFFIX,chatgpt.com,🤖 ChatGPT
+  - DOMAIN-SUFFIX,oaistatic.com,🤖 ChatGPT
+  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 ChatGPT
+  - DOMAIN-SUFFIX,claude.ai,🧠 Claude
+  - DOMAIN-SUFFIX,anthropic.com,🧠 Claude
+  - DOMAIN-SUFFIX,claudeusercontent.com,🧠 Claude
+  - RULE-SET,google_gemini,✨ Gemini
+  - DOMAIN-SUFFIX,gemini.google.com,✨ Gemini
+  - DOMAIN-SUFFIX,copilot.microsoft.com,🛠 AI 其他
+  - DOMAIN-SUFFIX,perplexity.ai,🛠 AI 其他
+  - RULE-SET,category_ai,🛠 AI 其他
+  # ── 7. 流媒体 ────────────────────────────────────────────────────
+  # Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 合并到「🎞 国外媒体」：
+  # 这五家都是整站要求原生 IP、换区就整站换的类型，拆五个组没有额外收益。
+  - RULE-SET,netflix,🎞 国外媒体
+  - RULE-SET,netflix_ip,🎞 国外媒体,no-resolve
+  - RULE-SET,disney,🎞 国外媒体
+  - RULE-SET,hbo,🎞 国外媒体
+  - RULE-SET,primevideo,🎞 国外媒体
+  - RULE-SET,apple_tvplus,🎞 国外媒体
+
+  # YouTube / Spotify / TikTok 仍单独留组：日常在用，经常需要各自换地区
+  - RULE-SET,youtube,📺 YouTube
+  - RULE-SET,spotify,🎵 Spotify
+  - RULE-SET,tiktok,📱 TikTok
+
+  # 长尾影视（Emby 公益服、其它流媒体站）
+  - RULE-SET,category_media,🎞 国外媒体
+
+  # 日区二次元：DMM / Abema / Niconico 都要日本原生 IP
+  - RULE-SET,bahamut,⛩ 日区二次元
+  - DOMAIN-SUFFIX,dmm.co.jp,⛩ 日区二次元
+  - DOMAIN-SUFFIX,dmm.com,⛩ 日区二次元
+  - DOMAIN-SUFFIX,abema.tv,⛩ 日区二次元
+  - DOMAIN-SUFFIX,nicovideo.jp,⛩ 日区二次元
+  - DOMAIN-SUFFIX,nimg.jp,⛩ 日区二次元
+
+  # 国内视频：默认直连；要看港澳台番剧就把「🎐 Bilibili」组切到台湾/香港
+  - DOMAIN-SUFFIX,bilibili.com,🎐 Bilibili
+  - DOMAIN-SUFFIX,bilibili.tv,🎐 Bilibili
+  - DOMAIN-SUFFIX,bilivideo.com,🎐 Bilibili
+  - DOMAIN-SUFFIX,bilivideo.cn,🎐 Bilibili
+  - DOMAIN-SUFFIX,hdslb.com,🎐 Bilibili
+  - DOMAIN-SUFFIX,b23.tv,🎐 Bilibili
+  # ── 8. 社交通讯 ──────────────────────────────────────────────────
+  # 域名 + 落地 IP 双写：Telegram / X / Meta 大量连接是纯 IP，域名规则兜不住，
+  # 纯 IP 规则必须带 no-resolve，否则会触发一次多余的 DNS 解析。
+  - RULE-SET,telegram,💬 Telegram
+  - RULE-SET,telegram_ip,💬 Telegram,no-resolve
+  - RULE-SET,twitter,🐦 X
+  - RULE-SET,twitter_ip,🐦 X,no-resolve
+  - RULE-SET,facebook,📘 Meta
+  - RULE-SET,facebook_ip,📘 Meta,no-resolve
+  # Instagram 必须和 Facebook 走同一个组：geosite 里 instagram 是独立分类，
+  # 不显式列出来会漏到第 11 层的 gfw，跟 FB 分到不同出口，
+  # 表现就是"FB 正常、IG 能打开但内容加载不出来"。
+  - RULE-SET,instagram,📘 Meta
+  - DOMAIN-SUFFIX,cdninstagram.com,📘 Meta
+  - DOMAIN-SUFFIX,instagram.com,📘 Meta
+  - DOMAIN-SUFFIX,discord.com,🎮 Discord
+  - DOMAIN-SUFFIX,discord.gg,🎮 Discord
+  - DOMAIN-SUFFIX,discordapp.com,🎮 Discord
+  - DOMAIN-SUFFIX,discordapp.net,🎮 Discord
+  - DOMAIN-SUFFIX,discord.media,🎮 Discord
+  # WhatsApp / Line / Signal 等长尾，放在具体服务之后，避免抢匹配
+  - RULE-SET,category_im,📨 即时通讯
+  # ── 9. NSFW / 敏感内容 ───────────────────────────────────────────
+  # 单独成组的理由不是"分类好看"，而是这类站点对 IP 地区比普通站点更敏感：
+  # 日本站要日本 IP，欧美站要欧美 IP，混在「🚀 节点选择」里就只能整组切。
+  #
+  # 位置说明：放在广告拦截（第 2 层）之后、大陆兜底之前。
+  # 不放在广告拦截之前，是为了让广告表照常生效——把这类站点整体提到广告规则前面，
+  # 会让它们的广告和追踪域名一起被放行。
+  # 如果某个站点被广告表误杀（表现为连接直接被 REJECT），
+  # 把「🛑 广告拦截」临时切到 DIRECT 验证，确认后按 docs/rules.md 加显式放行。
+  - RULE-SET,category_nsfw,🔞 NSFW
+  # ── 10. 谷歌 FCM 推送 ─────────────────────────────────────────────
+  # 文件名 68 是为了排在 70-platform 之前：那里有 RULE-SET,google，
+  # FCM 的域名都在 google 分类里，晚一步就会被「🔍 谷歌服务」先吃掉。
+  #
+  # 为什么必须单独一组：FCM 靠 mtalk 的长连接保活（TCP 5228/5229/5230），
+  # 节点抖一次连接就断，重连要等心跳超时，表现就是"通知延迟几分钟、甚至收不到"。
+  # 单独成组后把它钉在一个稳定的节点上，其它 Google 服务照旧。
+  - DOMAIN-SUFFIX,mtalk.google.com,📲 谷歌 FCM
+  - DOMAIN-REGEX,^alt\d-mtalk\.google\.com$,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,mtalk4.google.com,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,fcm.googleapis.com,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,fcm-xmpp.googleapis.com,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,gcm-xmpp.googleapis.com,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,firebaseinstallations.googleapis.com,📲 谷歌 FCM
+  - DOMAIN-SUFFIX,firebaseremoteconfig.googleapis.com,📲 谷歌 FCM
+
+  # 纯 IP 兜底：FCM 拿到地址后会直接连 5228-5230，域名规则管不到这一段。
+  # 这三个端口基本只有 FCM/GTalk 在用，全局兜住不会误伤别的服务。
+  - DST-PORT,5228,📲 谷歌 FCM
+  - DST-PORT,5229,📲 谷歌 FCM
+  - DST-PORT,5230,📲 谷歌 FCM
+  # ── 11. 开发者与平台服务 ──────────────────────────────────────────
+  - RULE-SET,github,🐙 GitHub
+  - DOMAIN-SUFFIX,githubusercontent.com,🐙 GitHub
+  - DOMAIN-SUFFIX,githubassets.com,🐙 GitHub
+  - DOMAIN-SUFFIX,ghcr.io,🐙 GitHub
+
+  # 微软 / 苹果默认直连（国内有 CDN）。OneDrive 国际版、Microsoft 365 登录
+  # 卡住时，把「☁ 微软服务」组切到 🚀 即可，不用改规则。
+  - RULE-SET,microsoft,☁ 微软服务
+  - RULE-SET,apple,🍏 苹果服务
+  - RULE-SET,google,🔍 谷歌服务
+  - RULE-SET,google_ip,🔍 谷歌服务,no-resolve
+
+  # ── 12. 支付与购物：和账号地区绑定，别随手切 ────────────────────
+  - RULE-SET,paypal,💳 支付金融
+  - DOMAIN-SUFFIX,stripe.com,💳 支付金融
+  - DOMAIN-SUFFIX,amazon.com,🛒 海外购物
+  - DOMAIN-SUFFIX,amazon.co.jp,🛒 海外购物
+  - DOMAIN-SUFFIX,ebay.com,🛒 海外购物
+
+  # ── 13. 游戏平台：下载已在上方直连，这里只管社区、商店和登录 ────
+  - RULE-SET,steam,🕹 游戏平台
+  - RULE-SET,category_games,🕹 游戏平台
+  - DOMAIN-SUFFIX,epicgames.com,🕹 游戏平台
+  - DOMAIN-SUFFIX,playstation.net,🕹 游戏平台
+  - DOMAIN-SUFFIX,xboxlive.com,🕹 游戏平台
+  - DOMAIN-SUFFIX,nintendo.net,🕹 游戏平台
+  # ── 14. 自定义代理纠正 ───────────────────────────────────────────
+  # 放在所有服务规则之后、大陆兜底之前：它兜的是"应该代理但被前面漏掉"的域名，
+  # 而不是用来改某个具体服务的归属（那应该切策略组）。
+  - RULE-SET,custom_proxy_domain,🚀 节点选择
+  - RULE-SET,custom_proxy_ip,🚀 节点选择,no-resolve
+  - RULE-SET,gfw,🚀 节点选择
+
+  # ── 15. 大陆兜底 ─────────────────────────────────────────────────
+  # 先判域名（走规则集，比 GeoIP 更准），再判 IP；纯 IP 连接带 no-resolve。
+  # 不写 GEOIP,CN：这样整条规则链不依赖 mmdb，Geo 数据没下全也能启动。
+  - RULE-SET,cn_domain,🎯 全球直连
+  - RULE-SET,cn_ip,🎯 全球直连,no-resolve
+
+  # ── 16. 兜底 ─────────────────────────────────────────────────────
+  # 命中这里的都是"既不在大陆、也没被任何服务收录"的流量，交给漏网之鱼组。
+  - MATCH,🐟 漏网之鱼

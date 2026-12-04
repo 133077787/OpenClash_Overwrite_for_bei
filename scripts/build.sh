@@ -95,9 +95,16 @@ build_full() {
     printf '# 完整配置形态，由 scripts/build.sh 从 src/ 渲染生成，不要手改。\n'
     printf '# 端口 / 运行模式 / TUN / Sniffer 仍由 OpenClash 的 yml_change.sh 写入，这里不重复。\n'
     emit "$SRC/10-dns.yaml"
-    printf '\n'
-    emit "$SRC/full/proxy-providers.yaml"
-    printf '\n'
+    printf '\n# 订阅槽位：共 %s 个，url 由 _%s.conf 的 [Overwrite] 段注入 $EN_KEY_N\n' \
+      "$SUB_SLOTS" "${name##*OpenClash_Overwrite_for_bei}"
+    printf 'proxy-providers:\n'
+    for i in $(seq 1 "$SUB_SLOTS"); do
+      # 单订阅不加前缀，保持节点名干净；多订阅加 S1·/S2·… 隔离同名节点
+      if [ "$SUB_SLOTS" -gt 1 ]; then prefix="S${i}·"; else prefix=""; fi
+      sed -e "s/__SLOT__/sub${i}/g" -e "s/__PREFIX__/${prefix}/g" "$SRC/full/proxy-providers.yaml" \
+        | sed 's/^/  /; s/^  $//'
+      printf '\n'
+    done
     emit "$SRC/20-providers.yaml" | sed 's/^rule-providers!:/rule-providers:/'
     printf '\n'
     emit "$SRC/30-groups.yaml" | sed 's/^proxy-groups!:/proxy-groups:/'
@@ -106,17 +113,24 @@ build_full() {
   } >"$yaml_out"
 
   # ---- 薄壳模块 ----
+  local envs="" i
+  for i in $(seq 1 "$SUB_SLOTS"); do
+    envs="${envs:+$envs;}EN_KEY_${i}"
+  done
   {
     render_general "$name"
-    printf '\n#!ENV = EN_KEY\n'
-    printf '\n# ── 完整配置形态：切到自建配置，并定时拉取 ──\n'
-    printf '# CONFIG_FILE 只接受 /etc/openclash/ 下的普通文件；先切路径，再让 DOWNLOAD_FILE 落盘\n'
+    printf '\n#!ENV = %s\n' "$envs"
+    printf '\n# ── 完整配置形态：切到自建配置 ──\n'
+    printf '# CONFIG_FILE 只接受 /etc/openclash/ 下的普通文件；先切路径，再由 DOWNLOAD_FILE 落盘\n'
     printf 'CONFIG_FILE = %s\n' "$cfg_path"
-    printf 'DOWNLOAD_FILE = url=%s/dist/yaml/%s, path=%s, cron=0 6 * * *, force=true, restart=true\n' \
+    printf '# cron=0 表示不注册计划任务：只在配置文件不存在时拉一次，之后由你手动更新\n'
+    printf 'DOWNLOAD_FILE = url=%s/dist/yaml/%s, path=%s, cron=0, force=false\n' \
       "$RAW_BASE" "$CONFIG_BASENAME" "$cfg_path"
     printf '\n[Overwrite]\n'
-    printf '# 把机场订阅链接写进完整配置的 proxy-providers.sub.url（EN_KEY 来自模块的 param / #!ENV）\n'
-    printf '%s\n' 'ruby_map_edit "$CONFIG_FILE" "['"'"'proxy-providers'"'"']" "sub" "['"'"'url'"'"']" "$EN_KEY"'
+    printf '# 把每个槽位的订阅链接写进 proxy-providers.subN.url（EN_KEY_N 来自模块 param / #!ENV）\n'
+    for i in $(seq 1 "$SUB_SLOTS"); do
+      printf "ruby_map_edit \"\$CONFIG_FILE\" \"['proxy-providers']\" \"sub${i}\" \"['url']\" \"\$EN_KEY_${i}\"\n"
+    done
   } >"$conf_out"
 
   printf 'full     %-48s %s lines\n' "${yaml_out#"$ROOT/"}" "$(wc -l <"$yaml_out" | tr -d ' ')"
@@ -128,5 +142,7 @@ for env_file in "$ROOT"/profiles/url-test.env "$ROOT"/profiles/smart.env "$ROOT"
 done
 
 build_full "$ROOT/profiles/full.env"
+build_full "$ROOT/profiles/full2.env"
+build_full "$ROOT/profiles/full3.env"
 
 printf '\ndone. ADBLOCK=%s\n' "$ADBLOCK"

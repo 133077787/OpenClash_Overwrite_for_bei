@@ -94,7 +94,9 @@
 | Url-test | 旁路由默认选择，IPv4 | [`dist/OpenClash_Overwrite_for_bei.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei.conf) |
 | Smart | 旁路由 + Smart 内核 | [`dist/OpenClash_Overwrite_for_bei_smart.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_smart.conf) |
 | 双栈 | 需要 IPv6 代理 | [`dist/OpenClash_Overwrite_for_bei_ipv6.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_ipv6.conf) |
-| 完整配置 | 自控 proxy-providers（见下节） | [`dist/OpenClash_Overwrite_for_bei_full.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf) |
+| 完整配置·单订阅 | 自控 proxy-providers | [`dist/OpenClash_Overwrite_for_bei_full.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf) |
+| 完整配置·双订阅 | 两个机场合并 | [`dist/OpenClash_Overwrite_for_bei_full2.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full2.conf) |
+| 完整配置·三订阅 | 三个机场合并 | [`dist/OpenClash_Overwrite_for_bei_full3.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full3.conf) |
 
 **换下载源**（路由器上不去 GitHub 时）：
 
@@ -124,25 +126,56 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 适合 | 多订阅混用、想少维护 | 想自控节点过滤 / 健康检查 / provider 参数 |
 | 失败模式 | 覆盖不到的部分走兜底规则 | `DOWNLOAD_FILE` 失败就没有配置可用 |
 
-### 部署完整配置形态
+### 完整形态按订阅数量选变体
 
-1. **先停用覆写形态的模块**。两个都是 `config=all`，同时启用会互相覆盖（后执行的会把 `CONFIG_FILE` 改走）。
-2. 新增模块，订阅链接填：
+| 变体 | 槽位 | 要填的参数 | 产物 |
+|---|---|---|---|
+| 单订阅 | `sub1` | `EN_KEY_1` | `..._full.conf` |
+| 双订阅 | `sub1`–`sub2` | `EN_KEY_1` `EN_KEY_2` | `..._full2.conf` |
+| 三订阅 | `sub1`–`sub3` | `EN_KEY_1`…`EN_KEY_3` | `..._full3.conf` |
 
-   ```
-   https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf
-   ```
+多订阅时每个槽位的节点名会自动加 `S1·` / `S2·` 前缀（`override.additional-prefix`），
+否则两个机场出现同名节点会互相覆盖。**别用三槽变体只填一个**——空槽位会让内核每个
+`interval` 都去拉一次空 URL，日志里堆错误。
 
-3. 模块参数里把 **`EN_KEY`** 填成你的机场订阅链接（`#!ENV` 只会预填键名，值要自己填）。它由 `[Overwrite]` 的 `ruby_map_edit` 写进 `proxy-providers.sub.url`。
+### 部署步骤
+
+1. **先停用覆写形态的模块**。同是 `config=all`，会互相覆盖（后执行的会把 `CONFIG_FILE` 改走）。
+2. 新增模块，订阅链接填上表对应的产物地址。
+3. 参数里填 `EN_KEY_1`…`EN_KEY_N`（`#!ENV` 只预填键名，值要自己填）。
+   它们由 `[Overwrite]` 的 `ruby_map_edit` 分别写进 `proxy-providers.subN.url`。
 4. 启用 → **刷新** → `/etc/init.d/openclash restart`。
-5. 验证切换生效：
+5. 验证：
 
    ```sh
    uci get openclash.config.config_path
-   # 期望: /etc/openclash/config/OCB_for_bei_full.yaml
+   # 期望 /etc/openclash/config/OCB_for_bei_full*.yaml
+   ls /etc/openclash/proxy_provider/
+   # 期望有 sub1.yaml（双订阅还有 sub2.yaml）
    ```
 
-> 完整形态依赖 `DOWNLOAD_FILE` 成功。第一次启用时如果下载失败，插件会没有可用配置——先确认路由器能访问 GitHub，或把 `profiles/full.env` 里的 `RAW_BASE` 换成镜像再重新构建。
+### 没有定时任务，配置靠手动更新
+
+`DOWNLOAD_FILE` 写的是 `cron=0, force=false`：
+
+- 只在配置文件**不存在**时拉一次，之后不会自动覆盖你手上的版本
+- 想更新配置就手动下载 + 重启：
+
+  ```sh
+  curl -fsSL -o /etc/openclash/config/OCB_for_bei_full.yaml \
+    https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/yaml/OCB_for_bei_full.yaml
+  /etc/init.d/openclash restart
+  ```
+
+节点订阅不用管，`proxy-providers.interval: 3600` 会自己更新。
+
+> 早先的版本把 `cron=0 6 * * *` 写进了 `DOWNLOAD_FILE`，OpenClash 因此在计划任务里注册了
+> `0 6 * * * ... #openclash-overwrite-download`。这个字段已经去掉；如果重启后那条还在，
+> 在「系统 → 计划任务」里手动删掉带 `#openclash-overwrite-download` 的那一行。
+
+> 如果你把 URL 换成了 `gh-proxy` 之类镜像，注意「刷新」会把模块文件重写回 GitHub 直连地址。
+> 要长期用镜像，改 `profiles/full*.env` 里的 `RAW_BASE` 再构建，别在路由器上改。
+
 
 ## 策略组
 
