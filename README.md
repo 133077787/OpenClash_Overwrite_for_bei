@@ -44,7 +44,7 @@
 ├── src/                        源码片段，唯一需要维护的地方
 │   ├── 00-general.conf         [General] 段：UCI 层基线（运行模式 / DNS / 旁路由 / Smart）
 │   ├── 10-dns.yaml             dns：DoH、Fake-IP、fake-ip-filter
-│   ├── 20-providers.yaml       rule-providers!：约 45 个规则集
+│   ├── 20-providers.yaml       rule-providers!：47 个规则集
 │   ├── 30-groups.yaml          proxy-groups!：40 个策略组
 │   └── rules/                  规则片段，构建时拼进同一个 rules!
 │       ├── 10-bootstrap.yaml   内网 / 私有地址
@@ -294,7 +294,7 @@ grep -n '^rules:' /etc/openclash/config/*.yaml # 运行配置里是不是我们�
 - **不处理 `proxies` / `proxy-providers`**：节点、订阅、健康检查参数都交给订阅本身。
   想让节点走特定网卡或改 `skip-cert-verify`，请用 `[Overwrite]` 段的 `ruby_map_edit` 单独加。
 - **订阅自带的策略组会被清空**：如果你的机场靠某个特定组名做中转链（少见），会失效。
-- **首次启动要拉 40+ 个规则集**：低闪存设备建议开「小闪存模式」前先确认 `/tmp` 够大，
+- **首次启动要拉 47 个规则集**：低闪存设备建议开「小闪存模式」前先确认 `/tmp` 够大，
   或把 `interval` 调大、删掉用不上的 provider。
 - **Smart 变体不会自动安装内核**：只改配置，不碰二进制。
 - **IPv6 变体只改配置**：客户端网关、旁路由 RA 这些必须在系统侧自己配好，
