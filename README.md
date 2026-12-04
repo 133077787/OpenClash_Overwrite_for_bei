@@ -46,6 +46,8 @@
 │   ├── 10-dns.yaml             dns：DoH、Fake-IP、fake-ip-filter
 │   ├── 20-providers.yaml       rule-providers!：48 个规则集
 │   ├── 30-groups.yaml          proxy-groups!：37 个策略组
+│   ├── full/                   仅完整配置形态使用
+│   │   └── proxy-providers.yaml  自建 proxy-providers（订阅 URL 由 EN_KEY 注入）
 │   └── rules/                  规则片段，构建时拼进同一个 rules!
 │       ├── 10-bootstrap.yaml   内网 / 私有地址
 │       ├── 15-cloudflare.yaml  Cloudflare 人机验证（最早，防止被抢）
@@ -66,6 +68,7 @@
 │   ├── build.sh                片段拼装 → dist/*.conf（ADBLOCK=0 可去掉广告拦截）
 │   └── check.py                静态校验，见「校验」
 ├── dist/                       产物；OpenClash 里填的订阅地址指向这里
+│   └── yaml/                   完整配置形态的 YAML（由 _full.conf 的 CONFIG_FILE 指向）
 └── .github/workflows/build.yml CI：改 src 后自动构建 + 校验 + 回写 dist
 ```
 
@@ -91,6 +94,7 @@
 | Url-test | 旁路由默认选择，IPv4 | [`dist/OpenClash_Overwrite_for_bei.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei.conf) |
 | Smart | 旁路由 + Smart 内核 | [`dist/OpenClash_Overwrite_for_bei_smart.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_smart.conf) |
 | 双栈 | 需要 IPv6 代理 | [`dist/OpenClash_Overwrite_for_bei_ipv6.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_ipv6.conf) |
+| 完整配置 | 自控 proxy-providers（见下节） | [`dist/OpenClash_Overwrite_for_bei_full.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf) |
 
 **换下载源**（路由器上不去 GitHub 时）：
 
@@ -107,6 +111,38 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 不想折腾就用 Url-test 变体。
 
 ---
+
+## 两种形态
+
+同一套 `src/` 片段渲染出两种交付方式，规则、策略组、DNS 完全相同，只是"谁拥有配置文件"不同。
+
+| | 覆写形态 `dist/*.conf` | 完整配置形态 `dist/*_full.conf` + `dist/yaml/*.yaml` |
+|---|---|---|
+| 原理 | `[YAML]` 段全量替换插件生成配置里的 dns / 规则 / 策略组 | 薄壳模块用 `DOWNLOAD_FILE` 拉一份完整 YAML，`CONFIG_FILE` 切过去 |
+| 节点来源 | 插件合并的多订阅（`include-all` 吸收） | 自建 `proxy-providers`，指向你自己的订阅 |
+| 部署 | 填 URL，`config=all`，启用 | 填 URL + `EN_KEY` 参数，启用 |
+| 适合 | 多订阅混用、想少维护 | 想自控节点过滤 / 健康检查 / provider 参数 |
+| 失败模式 | 覆盖不到的部分走兜底规则 | `DOWNLOAD_FILE` 失败就没有配置可用 |
+
+### 部署完整配置形态
+
+1. **先停用覆写形态的模块**。两个都是 `config=all`，同时启用会互相覆盖（后执行的会把 `CONFIG_FILE` 改走）。
+2. 新增模块，订阅链接填：
+
+   ```
+   https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf
+   ```
+
+3. 模块参数里把 **`EN_KEY`** 填成你的机场订阅链接（`#!ENV` 只会预填键名，值要自己填）。它由 `[Overwrite]` 的 `ruby_map_edit` 写进 `proxy-providers.sub.url`。
+4. 启用 → **刷新** → `/etc/init.d/openclash restart`。
+5. 验证切换生效：
+
+   ```sh
+   uci get openclash.config.config_path
+   # 期望: /etc/openclash/config/OCB_for_bei_full.yaml
+   ```
+
+> 完整形态依赖 `DOWNLOAD_FILE` 成功。第一次启用时如果下载失败，插件会没有可用配置——先确认路由器能访问 GitHub，或把 `profiles/full.env` 里的 `RAW_BASE` 换成镜像再重新构建。
 
 ## 策略组
 

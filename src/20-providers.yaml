@@ -1,5 +1,5 @@
-# rule-providers 全量替换（rule-providers!）：订阅自带的规则集在 rules! 之后已无引用，
-# 留着只会白白下载。format: mrs 需要内核支持（OpenClash dev / mihomo 1.18+）。
+# rule-providers：覆写形态用 rule-providers! 强制替换（订阅自带的规则集已无引用，留着只会白下载），
+# 完整配置形态里就是普通键。format: mrs 需要内核支持（OpenClash dev / mihomo 1.18+）。
 # 不写 path 字段，由内核按默认目录管理，避免 ./ruleset 相对路径在 OpenClash 下跑偏。
 rule-providers!:
   # ── 内网 / 私有地址 ──

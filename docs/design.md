@@ -2,7 +2,7 @@
 
 记的是"为什么这样写"，不是"怎么写"。改配置前先看这里，能省掉一轮回滚。
 
-## 1. 交付形态：单文件覆写模块，不切 CONFIG_FILE
+## 1. 交付形态：两种，共用一套源
 
 OpenClash 的覆写有两级：
 
@@ -27,6 +27,20 @@ rules!            # 强制替换整个数组
 
 **代价**：订阅方自带的特殊策略组会消失。对自用场景这是可接受的——节点仍然通过 `include-all` 全部进来，
 丢掉的只是分组外壳。
+
+### 1.1 为什么又补了一份"完整配置形态"
+
+覆写形态有个能力边界：它只能改"插件生成的配置里有什么"，改不了 `proxy-providers` 怎么定义。
+节点过滤、健康检查地址与间隔、`udp` / `skip-cert-verify` 这类 per-provider 参数，都握在订阅/插件手里。
+
+完整配置形态把这份权力拿回来：`src/full/proxy-providers.yaml` 直接定义 provider，
+薄壳 `.conf` 只做三件事——`DOWNLOAD_FILE` 落盘、`CONFIG_FILE` 切路径、`ruby_map_edit` 注入订阅 URL。
+
+代价是**多一个失败点**：下载失败就没有配置可用，而覆写形态最坏情况只是规则退回订阅自带。
+所以两种形态并存，默认用覆写形态，需要动 provider 参数时再切。
+
+两者渲染自同一批片段（`dns` / `rule-providers` / `proxy-groups` / `rules`），
+差别只在构建脚本把 `rules!` 写成 `rules:`、外加一段 `proxy-providers`。
 
 ## 2. 为什么不拆成多个模块
 
