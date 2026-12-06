@@ -106,6 +106,19 @@ exclude-filter: '(?i)(台湾|臺灣|\btw\b|taiwan|剩余|到期|官网)'
 `fake-ip-filter` 保留局域网、NTP、STUN、游戏 NAT、智能家居、DDNS 探测这些"必须拿真 IP"的域名。
 漏了会表现为：NTP 不同步、游戏 NAT 类型变 Strict、智能家居 App 找不到设备、DDNS 写到代理出口 IP。
 
+## 5.1 镜像：为什么默认走 gh-proxy
+
+`GITHUB_ADDRESS_MOD` 在本项目**不起作用**：它替换的是插件生成配置里的 provider URL，
+而 `[YAML]` 的 `rule-providers!` 在两个脚本之后整体覆盖，替换结果被丢掉。
+
+所以规则集地址只能是构建期决定的：`build.sh` 的 `PROVIDER_PREFIX`（默认
+`https://v4.gh-proxy.org/`）给所有 `raw.githubusercontent.com` 套前缀，覆盖 49 个
+rule-provider 与完整形态的 `DOWNLOAD_FILE`。
+
+风险要认清：**默认依赖一个第三方代理**，它挂了规则集就拉不到。之所以能接受，是因为
+规则集落盘后是本地缓存（`path: ./rule_provider/<名称>`），网络故障只影响首次安装或
+缓存被清之后的重新拉取。真出问题时的确认方法见 `troubleshooting.md` §3.6。
+
 ## 6. 策略组：为什么是 37 个
 
 分层逻辑：

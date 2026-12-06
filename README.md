@@ -29,7 +29,7 @@
 ## 前置条件
 
 - OpenClash **dev 分支**（`format: mrs` 的规则集需要较新的内核；参考项目标注的最低版本是 v0.47.006）
-- 路由器能访问 `raw.githubusercontent.com`；不能的话见下面「换下载源」
+- 路由器能访问 GitHub；不能的话产物默认已带 `gh-proxy` 前缀，见下面「镜像」
 - 已配好订阅，且订阅里有可用节点（本模块不碰 `proxies` / `proxy-providers`）
 - 旁路由场景：客户端网关已指向旁路由
 
@@ -96,14 +96,27 @@
 | 双栈 | 需要 IPv6 代理 | [`dist/OpenClash_Overwrite_for_bei_ipv6.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_ipv6.conf) |
 | 完整配置 | 自控 proxy-providers（见下节） | [`dist/OpenClash_Overwrite_for_bei_full.conf`](https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei_full.conf) |
 
-**换下载源**（路由器上不去 GitHub 时）：
+**镜像与 `GITHUB_ADDRESS_MOD`**
+
+那个开关对本项目**无效**。它替换的是插件生成配置里的 provider URL，而我们的
+`rule-providers!` 在它之后整体覆盖（`[YAML]` 在 `yml_rules_change.sh` 之后执行）。
+
+规则集地址由构建期决定，默认全部带 `gh-proxy` 前缀：
+
+```sh
+bash scripts/build.sh                   # 默认 https://v4.gh-proxy.org/
+PROVIDER_PREFIX= bash scripts/build.sh  # 恢复直连 raw.githubusercontent.com
+```
+
+它同时作用于 49 个 rule-provider 和完整形态的 `DOWNLOAD_FILE`。
+模块本身的下载地址（`dist/*.conf`）不在其中，要在 OpenClash 里手动填镜像版：
 
 ```
-https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/OpenClash_Overwrite_for_bei.conf
+https://v4.gh-proxy.org/https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei.conf
 ```
 
-> `GITHUB_ADDRESS_MOD` 只替换 provider 的 URL，不影响覆写模块自身的下载地址，
-> 所以模块这一步要手动换镜像。模块下载成功后，providers 仍可由插件侧的地址替换接管。
+> 代价：默认依赖 gh-proxy 这个第三方代理，它挂了规则集就拉不到（已落盘的缓存不受影响）。
+> 想彻底不依赖第三方，把 `PROVIDER_PREFIX` 置空重新构建——前提是路由器能直连 GitHub。
 
 **Smart 变体的前提**：Smart 是 [vernesong/mihomo](https://github.com/vernesong/mihomo) 的分支特性，
 上游 mihomo 没有。用之前确认「插件设置 → 版本更新」里已经切到 Smart 内核；

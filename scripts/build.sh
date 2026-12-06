@@ -18,9 +18,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/src"
 DIST="$ROOT/dist"
 ADBLOCK="${ADBLOCK:-1}"
+# 规则集 / 完整配置的下载前缀。默认走 gh-proxy：本项目的部署环境访问不到
+# raw.githubusercontent.com，而 GITHUB_ADDRESS_MOD 对我们无效（见 README）。
+# 想恢复直连：PROVIDER_PREFIX= bash scripts/build.sh
+PROVIDER_PREFIX="${PROVIDER_PREFIX-https://v4.gh-proxy.org/}"
 
 rm -rf "$DIST"
 mkdir -p "$DIST" "$DIST/yaml"
+
+# 给所有 raw.githubusercontent.com 的地址套上镜像前缀（前缀为空则原样输出）
+mirror() {
+  if [ -n "${PROVIDER_PREFIX}" ]; then
+    sed "s|https://raw.githubusercontent.com/|${PROVIDER_PREFIX}https://raw.githubusercontent.com/|g"
+  else
+    cat
+  fi
+}
 
 # 输出一个片段：ADBLOCK=1 时只去掉标记行，ADBLOCK=0 时连同块内容一起删掉
 emit() {
@@ -91,7 +104,7 @@ build_override() {
     render_general "$name"
     printf '\n[YAML]\n'
     emit "$SRC/10-dns.yaml"
-    emit "$SRC/20-providers.yaml"
+    emit "$SRC/20-providers.yaml" | mirror
     emit_groups
     printf '\nrules!:\n'
     emit_rules
@@ -117,7 +130,7 @@ build_full() {
     printf '\n'
     emit "$SRC/full/proxy-providers.yaml"
     printf '\n'
-    emit "$SRC/20-providers.yaml" | sed 's/^rule-providers!:/rule-providers:/'
+    emit "$SRC/20-providers.yaml" | sed 's/^rule-providers!:/rule-providers:/' | mirror
     printf '\n'
     emit "$SRC/30-groups.yaml" | sed 's/^proxy-groups!:/proxy-groups:/'
     printf '\nrules:\n'
@@ -131,8 +144,8 @@ build_full() {
     printf '\n# ── 完整配置形态：切到自建配置；每次启动重新拉取，无计划任务 ──\n'
     printf '# CONFIG_FILE 只接受 /etc/openclash/ 下的普通文件；先切路径，再由 DOWNLOAD_FILE 落盘；cron=0 不注册计划任务，force=true 每次启动重拉\n'
     printf 'CONFIG_FILE = %s\n' "$cfg_path"
-    printf 'DOWNLOAD_FILE = url=%s/dist/yaml/%s, path=%s, cron=0, force=true\n' \
-      "$RAW_BASE" "$CONFIG_BASENAME" "$cfg_path"
+    dl_url=$(printf '%s/dist/yaml/%s' "$RAW_BASE" "$CONFIG_BASENAME" | mirror)
+    printf 'DOWNLOAD_FILE = url=%s, path=%s, cron=0, force=true\n' "$dl_url" "$cfg_path"
     printf '\n[Overwrite]\n'
     printf '# 把机场订阅链接写进完整配置的 proxy-providers.sub.url（EN_KEY 来自模块的 param / #!ENV）\n'
     printf '%s\n' 'ruby_map_edit "$CONFIG_FILE" "['"'"'proxy-providers'"'"']" "sub" "['"'"'url'"'"']" "$EN_KEY"'

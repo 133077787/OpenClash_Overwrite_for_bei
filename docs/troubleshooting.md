@@ -105,6 +105,23 @@ nslookup raw.githubusercontent.com 127.0.0.1
 
 只在原条目上改，不要另起一个 `rule-providers` 键——重复的顶层键会整体覆盖掉前面所有 provider。
 
+### 3.6 规则集全部空转
+
+现象：所有流量都走 `MATCH → 漏网之鱼`，日志里 `match Match` 密集出现，但内核能起来。
+
+```sh
+SEC=$(uci get openclash.config.dashboard_password)
+curl -s -H "Authorization: Bearer $SEC" http://127.0.0.1:9090/providers/rules \
+  | tr ',' '\n' | grep '"ruleCount":0'
+ls /etc/openclash/rule_provider/ | wc -l
+```
+
+`ruleCount:0` 的就是空转的。常见原因是首次拉取失败（GitHub 或镜像不通）且本地无缓存。
+先修通网络再重启；或按 README 改 `PROVIDER_PREFIX` 重新构建产物。
+
+> 规则集落盘后有本地缓存（`path: ./rule_provider/<名称>`），网络断了不影响已缓存的，
+> 所以这个故障基本只发生在首次安装、清过缓存、或新增 provider 之后。
+
 ### 3.5 `[General]` 的键被静默跳过
 
 现象：某一项设置怎么都不生效。
