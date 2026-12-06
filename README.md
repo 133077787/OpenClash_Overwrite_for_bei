@@ -29,7 +29,7 @@
 ## 前置条件
 
 - OpenClash **dev 分支**（`format: mrs` 的规则集需要较新的内核；参考项目标注的最低版本是 v0.47.006）
-- 路由器能访问 GitHub；不能的话产物默认已带 `gh-proxy` 前缀，见下面「镜像」
+- 路由器能访问 `raw.githubusercontent.com`（实测 200/0.5s）；不能的话见下面「镜像」
 - 已配好订阅，且订阅里有可用节点（本模块不碰 `proxies` / `proxy-providers`）
 - 旁路由场景：客户端网关已指向旁路由
 
@@ -101,22 +101,19 @@
 那个开关对本项目**无效**。它替换的是插件生成配置里的 provider URL，而我们的
 `rule-providers!` 在它之后整体覆盖（`[YAML]` 在 `yml_rules_change.sh` 之后执行）。
 
-规则集地址由构建期决定，默认全部带 `gh-proxy` 前缀：
+规则集地址由构建期决定，**默认直连 `raw.githubusercontent.com`**：
 
 ```sh
-bash scripts/build.sh                   # 默认 https://v4.gh-proxy.org/
-PROVIDER_PREFIX= bash scripts/build.sh  # 恢复直连 raw.githubusercontent.com
+bash scripts/build.sh                                    # 默认直连
+PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh   # 走镜像
 ```
 
 它同时作用于 49 个 rule-provider 和完整形态的 `DOWNLOAD_FILE`。
-模块本身的下载地址（`dist/*.conf`）不在其中，要在 OpenClash 里手动填镜像版：
 
-```
-https://v4.gh-proxy.org/https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/dist/OpenClash_Overwrite_for_bei.conf
-```
-
-> 代价：默认依赖 gh-proxy 这个第三方代理，它挂了规则集就拉不到（已落盘的缓存不受影响）。
-> 想彻底不依赖第三方，把 `PROVIDER_PREFIX` 置空重新构建——前提是路由器能直连 GitHub。
+> **不要默认用 gh-proxy。** 实测 `v4.gh-proxy.org` 解析到 Cloudflare（`104.16.x`），
+> 而部分机场节点连 Cloudflare 整段被 RST —— 表现是 `curl` 直接 `000` 超时，
+> `DOWNLOAD_FILE` 会挂满 4 分半然后判定模块失败、回退到订阅配置，插件起不来。
+>` 直连 raw 走 Fastly（`185.199.x`），不受这个影响。
 
 **Smart 变体的前提**：Smart 是 [vernesong/mihomo](https://github.com/vernesong/mihomo) 的分支特性，
 上游 mihomo 没有。用之前确认「插件设置 → 版本更新」里已经切到 Smart 内核；
@@ -173,7 +170,7 @@ https://v4.gh-proxy.org/https://raw.githubusercontent.com/133077787/OpenClash_Ov
 > 到「系统 → 计划任务」手动删掉带 `#openclash-overwrite-download` 的那一行。
 
 > 完整形态依赖 `DOWNLOAD_FILE` 成功。第一次启用时如果下载失败，插件会没有可用配置——先确认路由器能访问 GitHub，或把 `profiles/full.env` 里的 `RAW_BASE` 换成镜像再重新构建。
-> 另外别在路由器上直接改模块文件（例如加 `gh-proxy` 前缀），点「刷新」会被覆盖回直连地址。
+> 另外别在路由器上直接改模块文件，点「刷新」会被覆盖回仓库里的版本。
 
 
 ## 策略组

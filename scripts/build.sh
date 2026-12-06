@@ -18,10 +18,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/src"
 DIST="$ROOT/dist"
 ADBLOCK="${ADBLOCK:-1}"
-# 规则集 / 完整配置的下载前缀。默认走 gh-proxy：本项目的部署环境访问不到
-# raw.githubusercontent.com，而 GITHUB_ADDRESS_MOD 对我们无效（见 README）。
-# 想恢复直连：PROVIDER_PREFIX= bash scripts/build.sh
-PROVIDER_PREFIX="${PROVIDER_PREFIX-https://v4.gh-proxy.org/}"
+# 规则集 / 完整配置的下载前缀。默认直连 raw.githubusercontent.com（实测 200/0.5s）。
+# 需要镜像时显式传入：PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh
+# 注意 gh-proxy 落在 Cloudflare 段，某些机场节点连 CF 整段 RST，反而更不稳。
+PROVIDER_PREFIX="${PROVIDER_PREFIX-}"
 
 rm -rf "$DIST"
 mkdir -p "$DIST" "$DIST/yaml"
