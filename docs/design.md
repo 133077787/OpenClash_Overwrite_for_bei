@@ -135,12 +135,18 @@ IPv6 变体额外开 `IPV6_ENABLE=1` / `IPV6_DNS=1` / `CHINA_IP6_ROUTE=1` / `FAK
 注意这几项只是配置侧，客户端网关和旁路由 RA 必须在系统侧自己处理，否则会出现
 "国内 v6 不通"或"v6 绕过代理"（§9.5.1 的三种形态）。
 
-## 8. Smart 变体为什么只改 4 行
+## 8. Smart 变体为什么要构建期直出 type: smart
 
 Smart 是 `vernesong/mihomo` 分支的特性：内核把 `type: url-test` / `load-balance` 的组
-在启动时转成 `type: smart`，再由内核决定节点（ASN → 手动 → 缓存 → 延迟/抖动/丢包加权）。
+转成 `type: smart`，再由内核决定节点（ASN → 手动 → 缓存 → 延迟/抖动/丢包加权）。
 
-所以策略组定义**不需要重写**，只改：
+**但靠 `AUTO_SMART_SWITCH` 是不够的。** 转换由 `yml_rules_change.sh` 完成，它在
+`[YAML]` 之前执行；我们的 `proxy-groups!` 整体替换会把这批转好的组再换回 `url-test`，
+`SMART_POLICY_PRIORITY` / `SMART_TOLERANCE` 也一起失效——结果就是"Smart 内核跑普通测速组"。
+
+所以 smart 变体在**构建期**就把 `type: url-test` 渲染成 `type: smart`，并逐组写入
+`tolerance` 与 `policy-priority`；`check.py` 里有断言：`_smart.conf` 必须含 `smart`、
+不得含 `url-test`。
 
 ```ini
 [General]
@@ -150,5 +156,7 @@ SMART_TOLERANCE = 150
 SMART_POLICY_PRIORITY = 香港节点:1.2;新加坡节点:1.1;美国节点:1.1
 ```
 
-`SMART_POLICY_PRIORITY` 的系数 >1 提权、<1 降权，支持正则匹配组名。
+`[General]` 里仍保留 `CORE_TYPE = Smart` 与 `AUTO_SMART_SWITCH = 1`：
+前者告诉插件用哪个内核，后者保证插件不做二次处理（此时已没有 url-test 组可转）。
+`SMART_POLICY_PRIORITY` 的系数 >1 提权、<1 降权，支持正则匹配组名；
 默认先用内核自带模型（`SMART_ENABLE_LGBM=0`），攒够数据再自己训练替换。

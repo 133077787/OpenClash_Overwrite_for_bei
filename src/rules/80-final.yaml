@@ -11,6 +11,13 @@
 - RULE-SET,cn_domain,🎯 全球直连
 - RULE-SET,cn_ip,🎯 全球直连,no-resolve
 
-# ── 16. 兜底 ─────────────────────────────────────────────────────
+# ── 16. 长尾娱乐兜底 ─────────────────────────────────────────────
+# category-entertainment 是个大类，上游 include 了 category-games-!cn、
+# category-acg、bahamut、abema、niconico。所以它必须排在：
+#   - 所有专用媒体/游戏规则之后（否则抢走 Steam / PSN / 巴哈姆特）
+#   - cn_domain / cn_ip 之后（爱奇艺国际版、LineTV 这类国内可达站点走直连）
+- RULE-SET,category_media,🎞 国外媒体
+
+# ── 17. 兜底 ─────────────────────────────────────────────────────
 # 命中这里的都是"既不在大陆、也没被任何服务收录"的流量，交给漏网之鱼组。
 - MATCH,🐟 漏网之鱼

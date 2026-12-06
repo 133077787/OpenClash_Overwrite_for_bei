@@ -23,6 +23,19 @@ dns:
   proxy-server-nameserver:
     - https://doh.pub/dns-query
     - https://dns.alidns.com/dns-query
+  # ── 清掉订阅自带的 DNS 字段 ──
+  # dns: 是递归合并（不是 dns!），订阅里的这些键会原样留下：
+  #   fallback      多一路境外解析，慢且可能泄露
+  #   fallback-filter / nameserver-policy   可能引用已被 rule-providers! 删掉的集合
+  #   direct-nameserver 系   走内核直连解析，和 fake-ip 分流打架
+  # 用 key-（不带值）删整个键。不能用 dns!：那会连插件强制的 listen: 0.0.0.0:7874 一起清掉。
+  fallback-:
+  fallback-filter-:
+  nameserver-policy-:
+  direct-nameserver-:
+  direct-nameserver-follow-policy-:
+  proxy-server-nameserver-policy-:
+
   # 这些域名不要 Fake-IP：局域网设备、NTP、STUN、游戏 NAT、智能家居、DDNS 探测
   fake-ip-filter:
     - "*.lan"

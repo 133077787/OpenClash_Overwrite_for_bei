@@ -51,6 +51,25 @@ render_general() {
     "$SRC/00-general.conf"
 }
 
+# 输出策略组片段。smart 变体在构建期就把 url-test 渲染成 type: smart：
+# 插件的 AUTO_SMART_SWITCH 转换发生在 [YAML] 之前，会被 proxy-groups! 整个覆盖掉，
+# 所以只能在这里直出，否则就是"Smart 内核跑普通 url-test"。
+emit_groups() {
+  if [ "${GROUPS_SMART:-0}" = "1" ]; then
+    emit "$SRC/30-groups.yaml" | awk -v tol="${SMART_TOLERANCE}" -v prio="${SMART_POLICY_PRIORITY}" '
+      /^    type: url-test$/ {
+        print "    type: smart"
+        print "    tolerance: " tol
+        print "    policy-priority: \"" prio "\""
+        next
+      }
+      { print }
+    '
+  else
+    emit "$SRC/30-groups.yaml"
+  fi
+}
+
 # 规则片段按文件名顺序拼成一个列表，统一缩进 2 空格
 emit_rules() {
   for f in "$SRC"/rules/*.yaml; do
@@ -73,7 +92,7 @@ build_override() {
     printf '\n[YAML]\n'
     emit "$SRC/10-dns.yaml"
     emit "$SRC/20-providers.yaml"
-    emit "$SRC/30-groups.yaml"
+    emit_groups
     printf '\nrules!:\n'
     emit_rules
   } >"$out"

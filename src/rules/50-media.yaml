@@ -13,8 +13,9 @@
 - RULE-SET,spotify,🎵 Spotify
 - RULE-SET,tiktok,📱 TikTok
 
-# 长尾影视（Emby 公益服、其它流媒体站）
-- RULE-SET,category_media,🎞 国外媒体
+# 注意：category_media（category-entertainment）不能放这里。
+# 它上游 include 了 category-games-!cn / bahamut / abema / niconico，
+# 放这会把 Steam、PSN、巴哈姆特抢走。它现在在 80-final 里做兜底。
 
 # 日区二次元：DMM / Abema / Niconico 都要日本原生 IP
 - RULE-SET,bahamut,⛩ 日区二次元

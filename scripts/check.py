@@ -208,6 +208,13 @@ def validate_doc(label: str, doc: dict, require_providers: bool = False) -> None
         if g.get("type") == "url-test" and not g.get("include-all"):
             warn(label, f"{g['name']} 是 url-test 但没写 include-all，可能测不到订阅节点")
 
+    if "_smart" in label:
+        types = {g.get("type") for g in groups if isinstance(g, dict)}
+        if "smart" not in types:
+            err(label, "Smart 变体里没有 type: smart —— AUTO_SMART_SWITCH 的转换会被 [YAML] 覆盖掉")
+        if "url-test" in types:
+            err(label, "Smart 变体里仍有 type: url-test，内核会按普通测速组处理")
+
     if not rules:
         err(label, "rules 为空")
     else:

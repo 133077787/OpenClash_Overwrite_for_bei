@@ -232,7 +232,8 @@ https://cdn.jsdelivr.net/gh/133077787/OpenClash_Overwrite_for_bei@main/dist/Open
 | 10 | GitHub、微软、苹果、谷歌、FCM、支付、购物、游戏平台 | 各自平台组 | 平台类，默认值按"国内有没有 CDN"决定 |
 | 11 | `Custom_Proxy_Domain/IP`、`gfw` | 🚀 节点选择 | 兜"该代理但前面漏了"的域名，不是用来改服务归属 |
 | 12 | `cn` 域名 → `cn` IP | 全球直连 | 大陆兜底；先域名后 IP，纯 IP 带 `no-resolve` |
-| 13 | `MATCH` | 🐟 漏网之鱼 | 必须最后一条，否则剩余流量走内核默认策略 |
+| 13 | `category-entertainment` 长尾娱乐 | 🎞 国外媒体 | 唯一留在兜底位置的大类：上游含 `category-games-!cn`/`bahamut`/`abema`，必须晚于游戏与二次元规则，也要晚于大陆兜底 |
+| 14 | `MATCH` | 🐟 漏网之鱼 | 必须最后一条，否则剩余流量走内核默认策略 |
 
 ---
 
