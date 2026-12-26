@@ -439,6 +439,13 @@ rule-providers:
 #   ⚡ 自动选择 / ✋ 手动选择 / 🏙 香港 / 🏝 台湾 / 🗼 日本 / 🦁 新加坡 /
 #   🗽 美国 / 🌏 其他地区 / DIRECT / REJECT
 # 差别只在"谁排第一"——第一项就是默认去向。REJECT 一律放最后，避免误选直接把服务打死。
+#
+# ⚠️ url-test 组的 interval / url 在运行期会被 OpenClash 的「统一设置」强制覆盖：
+#      openclash.@overwrite[0].urltest_interval_mod  ← [General] URLTEST_INTERVAL_MOD
+#      openclash.@overwrite[0].urltest_address_mod   ← [General] URLTEST_ADDRESS_MOD
+#    yml_rules_change.sh 会拿这两个值改写所有 url-test 组和 provider health-check。
+#    所以要改测速间隔/测速地址，请改 src/00-general.conf 的那两个键；
+#    这里写的 interval/url 只是被覆盖前的兜底默认值，不要在这里调。
 proxy-groups:
   # ── 入口 ──────────────────────────────────────────────────────
   - name: "🚀 节点选择"
