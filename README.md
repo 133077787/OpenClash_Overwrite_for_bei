@@ -69,6 +69,9 @@
 │   └── check.py                静态校验，见「校验」
 ├── dist/                       产物；OpenClash 里填的订阅地址指向这里
 │   └── yaml/                   完整配置形态的 YAML（由 _full.conf 的 CONFIG_FILE 指向）
+├── subconverter/               订阅转换（subconverter）外部配置
+│   ├── OpenClash_Overwrite_for_bei.ini   37 组 + 全部规则，对应 src/ 的同一套设计
+│   └── rules/*.list            原 rules 里写死的单条规则（Surge list），托管在本仓库
 └── .github/workflows/build.yml CI：改 src 后自动构建 + 校验 + 回写 dist
 ```
 
@@ -172,6 +175,43 @@ PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh   # 走镜像
 > 完整形态依赖 `DOWNLOAD_FILE` 成功。第一次启用时如果下载失败，插件会没有可用配置——先确认路由器能访问 GitHub，或把 `profiles/full.env` 里的 `RAW_BASE` 换成镜像再重新构建。
 > 另外别在路由器上直接改模块文件，点「刷新」会被覆盖回仓库里的版本。
 
+
+## 订阅转换（subconverter .ini）
+
+如果你不用 OpenClash 的覆写模块，而是想走 **subconverter**（sub-web / 自建 subconverter）把机场订阅
+直接转成一份 Clash 配置，用 [`subconverter/OpenClash_Overwrite_for_bei.ini`](subconverter/OpenClash_Overwrite_for_bei.ini)：
+
+```
+https://<你的 subconverter>/sub?target=clash&url=<订阅URL编码>&config=<ini 的 URL 编码>
+```
+
+`config` 填：
+
+```
+https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/subconverter/OpenClash_Overwrite_for_bei.ini
+```
+
+它和 `src/` 是同一套设计：
+
+| ini 段 | 内容 |
+|---|---|
+| `[custom]` | `overwrite_original_rules=true`（丢掉订阅自带规则）、`enable_rule_generator=true` |
+| `[proxy_groups]` | 与 `src/30-groups.yaml` 同顺序的 37 个组；`url-test` 的 url/间隔(120)/tolerance(50) 一致 |
+| `[ruleset]` | 与 `src/rules/*.yaml` 同顺序的规则集（64 条）；Meta/第三方规则集改用 **`.yaml`**（subconverter 不认 `.mrs`） |
+| `[rule]` | 只放 `DST-PORT 5228-5230 → 📲 谷歌 FCM` 和 `MATCH → 🐟 漏网之鱼` |
+
+配套的 `subconverter/rules/*.list` 是原 rules 里**写死的单条规则**（`challenges.cloudflare.com`、FCM 域名、
+DMM/Abema、Bilibili、Discord、ChatGPT/Claude…）。subconverter 的 `[rule]` 只能排在所有 ruleset 之后，
+所以把它们做成小 list 放在原本的位置——否则 FCM 会被 `google` 规则集先吃掉、`category-entertainment`
+会抢走 DMM/Abema。
+
+⚠️ 两点要留意：
+
+- `url-test` 的会员过滤/地区过滤用到了正则前瞻 `(?!...)`（原 mihomo 版是 `(?i)` + `exclude-filter`）。
+  这是给 **C++ 的 subconverter** 用的，别把它搬回 mihomo（Go RE2 不支持前瞻）。
+- `adblock` 指向的 `adblock_reject.yaml` 约 36 MB，subconverter 首次转换会明显慢；嫌慢就删掉那一行 ruleset。
+
+---
 
 ## 策略组
 
