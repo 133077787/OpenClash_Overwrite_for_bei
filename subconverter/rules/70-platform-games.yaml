@@ -1,0 +1,6 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/70-platform.yaml · 目标组 🕹 游戏平台
+payload:
+  - 'DOMAIN-SUFFIX,epicgames.com'
+  - 'DOMAIN-SUFFIX,playstation.net'
+  - 'DOMAIN-SUFFIX,xboxlive.com'
+  - 'DOMAIN-SUFFIX,nintendo.net'

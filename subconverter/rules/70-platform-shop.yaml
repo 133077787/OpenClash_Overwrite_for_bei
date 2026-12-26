@@ -1,0 +1,5 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/70-platform.yaml · 目标组 🛒 海外购物
+payload:
+  - 'DOMAIN-SUFFIX,amazon.com'
+  - 'DOMAIN-SUFFIX,amazon.co.jp'
+  - 'DOMAIN-SUFFIX,ebay.com'

@@ -69,9 +69,9 @@
 │   └── check.py                静态校验，见「校验」
 ├── dist/                       产物；OpenClash 里填的订阅地址指向这里
 │   └── yaml/                   完整配置形态的 YAML（由 _full.conf 的 CONFIG_FILE 指向）
-├── subconverter/               订阅转换（subconverter）外部配置
-│   ├── OpenClash_Overwrite_for_bei.ini   37 组 + 全部规则，对应 src/ 的同一套设计
-│   └── rules/*.list            原 rules 里写死的单条规则（Surge list），托管在本仓库
+├── subconverter/               OpenClash 在线订阅转换模板（改自 Aethersailor/Custom_Clash.ini）
+│   ├── Custom_Clash.ini        只换规则/分组两段，其余保留原模板
+│   └── rules/*.yaml            原 rules 里写死的单条规则（clash-classic payload），托管在本仓库
 └── .github/workflows/build.yml CI：改 src 后自动构建 + 校验 + 回写 dist
 ```
 
@@ -176,40 +176,42 @@ PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh   # 走镜像
 > 另外别在路由器上直接改模块文件，点「刷新」会被覆盖回仓库里的版本。
 
 
-## 订阅转换（subconverter .ini）
+## 订阅转换模板（OpenClash 在线订阅转换）
 
-如果你不用 OpenClash 的覆写模块，而是想走 **subconverter**（sub-web / 自建 subconverter）把机场订阅
-直接转成一份 Clash 配置，用 [`subconverter/OpenClash_Overwrite_for_bei.ini`](subconverter/OpenClash_Overwrite_for_bei.ini)：
+基于 [Aethersailor/Custom_OpenClash_Rules](https://github.com/Aethersailor/Custom_OpenClash_Rules) 的
+[`cfg/Custom_Clash.ini`](https://github.com/Aethersailor/Custom_OpenClash_Rules/blob/main/cfg/Custom_Clash.ini)
+修改：**只替换了「规则」与「分组」两段**，文件头注释、`[custom]` 结构、`enable_rule_generator=true`、
+`overwrite_original_rules=true` 等其余配置原样保留。
 
-```
-https://<你的 subconverter>/sub?target=clash&url=<订阅URL编码>&config=<ini 的 URL 编码>
-```
+文件：[`subconverter/Custom_Clash.ini`](subconverter/Custom_Clash.ini)
 
-`config` 填：
+**用法**（OpenClash 的订阅转换，不是 sub-web 的 `[proxy_groups]` 语法）：
 
-```
-https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/subconverter/OpenClash_Overwrite_for_bei.ini
-```
+1. 订阅管理 → 编辑订阅 → 启用「在线订阅转换」
+2. 模板选「自定义/远程」，填地址：
 
-它和 `src/` 是同一套设计：
+   ```text
+   https://raw.githubusercontent.com/133077787/OpenClash_Overwrite_for_bei/main/subconverter/Custom_Clash.ini
+   ```
 
-| ini 段 | 内容 |
-|---|---|
-| `[custom]` | `overwrite_original_rules=true`（丢掉订阅自带规则）、`enable_rule_generator=true` |
-| `[proxy_groups]` | 与 `src/30-groups.yaml` 同顺序的 37 个组；`url-test` 的 url/间隔(120)/tolerance(50) 一致 |
-| `[ruleset]` | 与 `src/rules/*.yaml` 同顺序的规则集（64 条）；Meta/第三方规则集改用 **`.yaml`**（subconverter 不认 `.mrs`） |
-| `[rule]` | 只放 `DST-PORT 5228-5230 → 📲 谷歌 FCM` 和 `MATCH → 🐟 漏网之鱼` |
+3. 保存并更新订阅。
 
-配套的 `subconverter/rules/*.list` 是原 rules 里**写死的单条规则**（`challenges.cloudflare.com`、FCM 域名、
-DMM/Abema、Bilibili、Discord、ChatGPT/Claude…）。subconverter 的 `[rule]` 只能排在所有 ruleset 之后，
-所以把它们做成小 list 放在原本的位置——否则 FCM 会被 `google` 规则集先吃掉、`category-entertainment`
-会抢走 DMM/Abema。
+与 `src/` 的对应关系：
 
-⚠️ 两点要留意：
+| 原模板写法 | 本模板里的意思 | 对应本仓库 |
+|---|---|---|
+| `ruleset=组,clash-domain:<url>.mrs,86400` | Clash domain 规则集 | `src/20-providers.yaml` 的 domain provider（url 直接用原 `.mrs`） |
+| `ruleset=组,[]GEOIP,<name>,no-resolve` | 标准 GeoIP 的 7 个 ipcidr 规则集 | `private_ip / cn_ip / netflix_ip / telegram_ip / twitter_ip / facebook_ip / google_ip` |
+| `ruleset=组,clash-classic:<Aethersailor>.yaml,28800` | 自定义 IP 规则 | `steam_cdn_ip / custom_direct_ip / custom_proxy_ip` |
+| `ruleset=组,clash-classic:<本仓库>/rules/*.yaml,86400` | 原 rules 里写死的单条域名规则 | `challenges.cloudflare.com`、FCM、DMM/Abema、Bilibili、Discord、ChatGPT… 按原位置插回 |
+| `ruleset=🐟 漏网之鱼,[]FINAL` | 兜底 | `MATCH` |
+| `custom_proxy_group=...` | 37 个策略组 | 与 `src/30-groups.yaml` 同名、同顺序、同默认项 |
 
-- `url-test` 的会员过滤/地区过滤用到了正则前瞻 `(?!...)`（原 mihomo 版是 `(?i)` + `exclude-filter`）。
-  这是给 **C++ 的 subconverter** 用的，别把它搬回 mihomo（Go RE2 不支持前瞻）。
-- `adblock` 指向的 `adblock_reject.yaml` 约 36 MB，subconverter 首次转换会明显慢；嫌慢就删掉那一行 ruleset。
+配套的 `subconverter/rules/*.yaml` 是 `clash-classic` 格式（`payload:` 列表），由 `src/rules` 里那些
+写死的规则生成（`alt1-8-mtalk` 已展开成 8 条 `DOMAIN-SUFFIX`，`DST-PORT` 也在 FCM 那份 yaml 里）。
+放成规则集是为了保持顺序——原模板只支持 `ruleset=`，没有在中间插单条规则的语法。
+
+⚠️ `url-test` 组的地区过滤仍用 `(?i)` 前瞻正则（原模板同样写法），后端支持；别搬到 mihomo。
 
 ---
 

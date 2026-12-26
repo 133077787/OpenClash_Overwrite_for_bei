@@ -1,0 +1,8 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/10-bootstrap.yaml · 目标组 🎯 全球直连
+payload:
+  - 'DOMAIN-SUFFIX,lan'
+  - 'DOMAIN-SUFFIX,local'
+  - 'IP-CIDR,127.0.0.0/8,no-resolve'
+  - 'IP-CIDR,10.0.0.0/8,no-resolve'
+  - 'IP-CIDR,172.16.0.0/12,no-resolve'
+  - 'IP-CIDR,192.168.0.0/16,no-resolve'

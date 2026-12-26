@@ -1,0 +1,5 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/30-direct.yaml · 目标组 📥 下载直连
+payload:
+  - 'DOMAIN-SUFFIX,mcdn.bilivideo.com'
+  - 'DOMAIN-SUFFIX,mcdn.bilivideo.cn'
+  - 'DOMAIN-SUFFIX,szbdyd.com'

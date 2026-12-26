@@ -1,0 +1,3 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/70-platform.yaml · 目标组 💳 支付金融
+payload:
+  - 'DOMAIN-SUFFIX,stripe.com'

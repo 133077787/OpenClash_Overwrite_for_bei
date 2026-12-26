@@ -1,0 +1,7 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/50-media.yaml · 目标组 ⛩ 日区二次元
+payload:
+  - 'DOMAIN-SUFFIX,dmm.co.jp'
+  - 'DOMAIN-SUFFIX,dmm.com'
+  - 'DOMAIN-SUFFIX,abema.tv'
+  - 'DOMAIN-SUFFIX,nicovideo.jp'
+  - 'DOMAIN-SUFFIX,nimg.jp'

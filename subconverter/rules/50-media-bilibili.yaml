@@ -1,0 +1,8 @@
+# OpenClash_Overwrite_for_bei · 来自 src/rules/50-media.yaml · 目标组 🎐 Bilibili
+payload:
+  - 'DOMAIN-SUFFIX,bilibili.com'
+  - 'DOMAIN-SUFFIX,bilibili.tv'
+  - 'DOMAIN-SUFFIX,bilivideo.com'
+  - 'DOMAIN-SUFFIX,bilivideo.cn'
+  - 'DOMAIN-SUFFIX,hdslb.com'
+  - 'DOMAIN-SUFFIX,b23.tv'
