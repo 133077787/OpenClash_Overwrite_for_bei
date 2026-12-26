@@ -200,12 +200,33 @@ PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh   # 走镜像
 
 | 原模板写法 | 本模板里的意思 | 对应本仓库 |
 |---|---|---|
-| `ruleset=组,clash-domain:<url>.mrs,86400` | Clash domain 规则集 | `src/20-providers.yaml` 的 domain provider（url 直接用原 `.mrs`） |
+| `ruleset=组,[]GEOSITE,<category>` | Meta geosite 的 34 个域名规则集（**客户端本地 geosite 解析**，与原版一致） | `src/20-providers.yaml` 里指向 `MetaCubeX/meta-rules-dat/.../geo/geosite/*.mrs` 的 provider，category 即文件名去掉 `.mrs` |
+| `ruleset=组,clash-domain:<url>.mrs,86400` | 4 个没有 geosite 等价物的规则集：REIJI007 广告表 + Aethersailor 的 3 个自定义规则集 | 保持原版的 `clash-domain` 写法 |
 | `ruleset=组,[]GEOIP,<name>,no-resolve` | 标准 GeoIP 的 7 个 ipcidr 规则集 | `private_ip / cn_ip / netflix_ip / telegram_ip / twitter_ip / facebook_ip / google_ip` |
 | `ruleset=组,clash-classic:<Aethersailor>.yaml,28800` | 自定义 IP 规则 | `steam_cdn_ip / custom_direct_ip / custom_proxy_ip` |
 | `ruleset=组,clash-classic:<本仓库>/rules/*.yaml,86400` | 原 rules 里写死的单条域名规则 | `challenges.cloudflare.com`、FCM、DMM/Abema、Bilibili、Discord、ChatGPT… 按原位置插回 |
 | `ruleset=🐟 漏网之鱼,[]FINAL` | 兜底 | `MATCH` |
-| `custom_proxy_group=...` | 37 个策略组 | 与 `src/30-groups.yaml` 同名、同顺序、同默认项 |
+| `custom_proxy_group=...` | 37 个策略组 | 与 `src/30-groups.yaml` 同名、同顺序；**默认出口按原版风格：服务组第一项是 `[]⚡ 自动选择`**，地区组留作手动选项（见下） |
+
+**默认出口（`src/30-groups.yaml` 与 ini 已统一为同一套）**：
+
+| 组 | 第一项（默认） |
+|---|---|
+| ChatGPT / Claude / Gemini / AI 其他 / YouTube / Spotify / TikTok / 国外媒体 / 即时通讯 / Telegram / X / Meta / Discord / NSFW / GitHub / 谷歌服务 / 支付金融 / 海外购物 | `[]⚡ 自动选择` |
+| ⛩ 日区二次元 | `[]🗼 日本节点`（DMM / Abema / Niconico 锁日区，保留） |
+| 🕹 游戏平台 | `[]DIRECT`（原版同为直连） |
+| ☁ 微软服务 / 🍏 苹果服务 / 🎐 Bilibili / 📥 下载直连 / 🎯 全球直连 | `[]DIRECT` |
+| 📲 谷歌 FCM / 🐟 漏网之鱼 | `[]🚀 节点选择`（其第一项就是自动选择） |
+| 🛑 广告拦截 | `[]REJECT` |
+
+早先两边都把 X/Meta/YouTube/TikTok 钉到日本、ChatGPT 钉美国、谷歌/Spotify/GitHub 钉香港，已统一改掉。
+地区 url-test 只按单次延迟选节点，会选到 `日本•移联01`、`日本高速01`、`香港高速03`、`美国•移联01`
+这类"测速正常、实际对部分目标间歇丢包"的节点——这正是"节点测速正常但打开软件没网"的来源；
+原版全部回落到自动选择（全节点 url-test，当天选到稳定节点），所以显不出来。
+
+**url-test 测速地址已改为 `https://www.gstatic.com/generate_204`**（原版同款）。
+之前用的 `http://` 明文能被代理缓存/劫持，测速结果会虚低，mihomo 自己也会告警。
+`interval: 120`、`tolerance: 50` 保持。
 
 配套的 `subconverter/rules/*.yaml` 是 `clash-classic` 格式（`payload:` 列表），由 `src/rules` 里那些
 写死的规则生成（`alt1-8-mtalk` 已展开成 8 条 `DOMAIN-SUFFIX`，`DST-PORT` 也在 FCM 那份 yaml 里）。
@@ -232,30 +253,30 @@ PROVIDER_PREFIX=https://v4.gh-proxy.org/ bash scripts/build.sh   # 走镜像
 | ✋ 手动选择 | select | 全部节点，手动挑 | 需要固定某个节点时 |
 | 🏙 🏝 🗼 🦁 🗽 香港/台湾/日本/新加坡/美国 | url-test | 按节点名正则自动归组 | — |
 | 🌏 其他地区 | url-test | 排除上面五个地区后的剩余节点 | — |
-| 🤖 ChatGPT | select | 美国 → 日本 → 新加坡 → 台湾 → 香港 | 账号被风控时换地区 |
-| 🧠 Claude | select | 美国 → 日本 → 新加坡 → 香港 | 同上 |
-| ✨ Gemini | select | 美国 → 日本 → 新加坡 → 台湾 → 香港 | 同上 |
-| 🛠 AI 其他 | select | 美国 → 新加坡 → 日本 | Perplexity / Copilot 等长尾 |
-| 📺 YouTube | select | **日本** → 新加坡 → 香港 | 会员地区不符时切 |
-| 🎵 Spotify | select | 香港 → 新加坡 → 日本 | 注册地区决定 |
-| 📱 TikTok | select | **日本** → 美国 → 新加坡 | 必须原生 IP，不行就换 |
+| 🤖 ChatGPT | select | **⚡ 自动选择** → 美国 → 日本 → 新加坡 → 台湾 → 香港 | 账号被风控时换地区 |
+| 🧠 Claude | select | **⚡ 自动选择** → 美国 → 日本 → 新加坡 → 香港 | 同上 |
+| ✨ Gemini | select | **⚡ 自动选择** → 美国 → 日本 → 新加坡 → 台湾 → 香港 | 同上 |
+| 🛠 AI 其他 | select | **⚡ 自动选择** → 美国 → 新加坡 → 日本 | Perplexity / Copilot 等长尾 |
+| 📺 YouTube | select | **⚡ 自动选择** → 日本 → 新加坡 → 香港 | 会员地区不符时切 |
+| 🎵 Spotify | select | **⚡ 自动选择** → 香港 → 新加坡 → 日本 | 注册地区决定 |
+| 📱 TikTok | select | **⚡ 自动选择** → 日本 → 美国 → 新加坡 | 必须原生 IP，不行就换 |
 | 🎐 Bilibili | select | **DIRECT** → 台湾 → 香港 | 看港澳台番剧时切台湾/香港 |
 | ⛩ 日区二次元 | select | 日本 | DMM / Abema / Niconico |
-| 🎞 国外媒体 | select | 新加坡 → 香港 → 美国 → 台湾 | Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 及 `category-entertainment` 长尾，五家合并一组 |
-| 📨 即时通讯 | select | 香港 → 新加坡 → 美国 | WhatsApp / Line / Signal |
-| 💬 Telegram | select | 香港 → 新加坡 → 日本 | — |
-| 🐦 X | select | **日本** → 香港 → 新加坡 | — |
-| 📘 Meta | select | **日本** → 香港 → 新加坡 | Facebook / Instagram |
-| 🎮 Discord | select | 美国 → 日本 → 新加坡 | 语音质量差时换 |
-| 🔞 NSFW | select | 节点选择 → 美国 → 日本 | 各站对地区敏感时单独切 |
-| 🐙 GitHub | select | 香港 → 日本 → 新加坡 | clone 慢时换 |
-| 🔍 谷歌服务 | select | 香港 → 台湾 → 日本 | 搜索/账号 |
+| 🎞 国外媒体 | select | **⚡ 自动选择** → 新加坡 → 香港 → 美国 → 台湾 | Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 及 `category-entertainment` 长尾，五家合并一组 |
+| 📨 即时通讯 | select | **⚡ 自动选择** → 香港 → 新加坡 → 美国 | WhatsApp / Line / Signal |
+| 💬 Telegram | select | **⚡ 自动选择** → 香港 → 新加坡 → 日本 | — |
+| 🐦 X | select | **⚡ 自动选择** → 日本 → 香港 → 新加坡 | — |
+| 📘 Meta | select | **⚡ 自动选择** → 日本 → 香港 → 新加坡 | Facebook / Instagram |
+| 🎮 Discord | select | **⚡ 自动选择** → 美国 → 日本 → 新加坡 | 语音质量差时换 |
+| 🔞 NSFW | select | **⚡ 自动选择** → 美国 → 日本 → 香港 | 各站对地区敏感时单独切 |
+| 🐙 GitHub | select | **⚡ 自动选择** → 香港 → 日本 → 新加坡 | clone 慢时换 |
+| 🔍 谷歌服务 | select | **⚡ 自动选择** → 香港 → 台湾 → 日本 | 搜索/账号 |
 | 📲 谷歌 FCM | select | **DIRECT** → 节点选择 → 香港 | 推送延迟/收不到时切到 🚀 或香港节点 |
 | ☁ 微软服务 | select | **DIRECT** → 节点选择 | OneDrive 国际版、365 登录卡住时切 🚀 |
 | 🍏 苹果服务 | select | **DIRECT** → 节点选择 | App Store 换区时切 |
-| 💳 支付金融 | select | 美国 → 香港 → 新加坡 | 跟着账号地区走，别乱切 |
-| 🛒 海外购物 | select | **日本** → 美国 → 香港 | Amazon / eBay |
-| 🕹 游戏平台 | select | 香港 → 日本 → 美国 | Steam 社区 / PSN / Xbox |
+| 💳 支付金融 | select | **⚡ 自动选择** → 美国 → 香港 → 新加坡 | 跟着账号地区走，别乱切 |
+| 🛒 海外购物 | select | **⚡ 自动选择** → 日本 → 美国 → 香港 | Amazon / eBay |
+| 🕹 游戏平台 | select | **DIRECT** → 香港 → 日本 → 美国 | Steam 社区 / PSN / Xbox |
 | 📥 下载直连 | select | **DIRECT** → 🚀 | 临时想把 BT 也代理时切 |
 | 🛑 广告拦截 | select | **REJECT** → DIRECT | 误杀时切 DIRECT 放行 |
 | 🎯 全球直连 | select | **DIRECT** → 🚀 | 一键把所有直连规则翻成代理 |

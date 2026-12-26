@@ -97,7 +97,7 @@ proxy-providers:
     health-check:
       enable: true
       # 与 URLTEST_ADDRESS_MOD 保持一致：实测该机场的节点连 cp.cloudflare.com 会 RST
-      url: "http://www.gstatic.com/generate_204"
+      url: "https://www.gstatic.com/generate_204"
       interval: 600
     override:
       udp: true
@@ -439,6 +439,8 @@ rule-providers:
 #   ⚡ 自动选择 / ✋ 手动选择 / 🏙 香港 / 🏝 台湾 / 🗼 日本 / 🦁 新加坡 /
 #   🗽 美国 / 🌏 其他地区 / DIRECT / REJECT
 # 差别只在"谁排第一"——第一项就是默认去向。REJECT 一律放最后，避免误选直接把服务打死。
+# 默认出口统一为「⚡ 自动选择」（与原版 Custom_Clash.ini 对齐），地区组只作后续手选项；
+# 例外：⛩ 日区二次元→日本（锁区）、🕹 游戏平台/DIRECT 类→DIRECT、🐟 漏网之鱼→节点选择。
 #
 # ⚠️ url-test 组的 interval / url 在运行期会被 OpenClash 的「统一设置」强制覆盖：
 #      openclash.@overwrite[0].urltest_interval_mod  ← [General] URLTEST_INTERVAL_MOD
@@ -456,7 +458,7 @@ proxy-groups:
     type: url-test
     include-all: true
     exclude-filter: '(?i)(剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -470,7 +472,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -478,7 +480,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -486,7 +488,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -494,7 +496,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -502,7 +504,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
@@ -510,26 +512,26 @@ proxy-groups:
     type: url-test
     include-all: true
     exclude-filter: '(?i)(香港|港|\bhk\b|\bhkg\b|hong ?kong|台湾|臺灣|台|\btw\b|taiwan|taipei|\btpe\b|日本|东京|東京|大阪|\bjp\b|japan|tokyo|osaka|\bnrt\b|\bhnd\b|\bkix\b|新加坡|狮城|獅城|\bsg\b|singapore|\bsin\b|美国|美國|美|\bus\b|\busa\b|united states|los angeles|\blax\b|\bsjc\b|seattle|silicon valley|new york|\bjfk\b|剩余|到期|过期|官网|订阅|客服|邀请|返利|流量|重置|套餐|通知|试用|体验|已用|expire|traffic|website|official)'
-    url: "http://www.gstatic.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 120
     tolerance: 50
 
   # ── AI：按服务拆开，别让一个组串味 ──────────────────────────────
   - name: "🤖 ChatGPT"
     type: select
-    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🧠 Claude"
     type: select
-    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "✨ Gemini"
     type: select
-    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🛠 AI 其他"
     type: select
-    proxies: ["🗽 美国节点", "🦁 新加坡节点", "🗼 日本节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🦁 新加坡节点", "🗼 日本节点", "🏙 香港节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   # ── 流媒体 ────────────────────────────────────────────────────
   # Netflix / Disney+ / HBO Max / Prime Video / Apple TV+ 合并到「🎞 国外媒体」。
@@ -537,15 +539,15 @@ proxy-groups:
   # 需要某家单独换区时，切「🎞 国外媒体」一个组就够。
   - name: "📺 YouTube"
     type: select
-    proxies: ["🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🎵 Spotify"
     type: select
-    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "📱 TikTok"
     type: select
-    proxies: ["🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "🏙 香港节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🎐 Bilibili"
     type: select
@@ -557,43 +559,43 @@ proxy-groups:
 
   - name: "🎞 国外媒体"
     type: select
-    proxies: ["🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "🗼 日本节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🦁 新加坡节点", "🏙 香港节点", "🗽 美国节点", "🏝 台湾节点", "🗼 日本节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   # ── 社交通讯 ──────────────────────────────────────────────────
   - name: "📨 即时通讯"
     type: select
-    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🗼 日本节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🗼 日本节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "💬 Telegram"
     type: select
-    proxies: ["🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🐦 X"
     type: select
-    proxies: ["🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "📘 Meta"
     type: select
-    proxies: ["🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🎮 Discord"
     type: select
-    proxies: ["🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🗼 日本节点", "🦁 新加坡节点", "🏙 香港节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   # NSFW 单独成组：这类站点对 IP 地区比普通站点更敏感（日站要日本 IP、欧美站要欧美 IP），
   # 混在「🚀 节点选择」里只能整组切，单独一组就能各站各走。
   - name: "🔞 NSFW"
     type: select
-    proxies: ["🗽 美国节点", "🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🗼 日本节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   # ── 平台 / 支付 / 游戏 ────────────────────────────────────────
   - name: "🐙 GitHub"
     type: select
-    proxies: ["🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🏙 香港节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🔍 谷歌服务"
     type: select
-    proxies: ["🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🏙 香港节点", "🏝 台湾节点", "🗼 日本节点", "🦁 新加坡节点", "🗽 美国节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   # FCM 单独成组：它是长连接（mtalk 的 TCP 5228/5229/5230），节点抖一次就断，
   # 表现是通知延迟几分钟甚至收不到。单独成组后可以钉死在一个稳的出口上，
@@ -613,15 +615,15 @@ proxy-groups:
 
   - name: "💳 支付金融"
     type: select
-    proxies: ["🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🗼 日本节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🛒 海外购物"
     type: select
-    proxies: ["🗼 日本节点", "🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["⚡ 自动选择", "🗼 日本节点", "🗽 美国节点", "🏙 香港节点", "🦁 新加坡节点", "🏝 台湾节点", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
 
   - name: "🕹 游戏平台"
     type: select
-    proxies: ["🏙 香港节点", "🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "DIRECT", "REJECT"]
+    proxies: ["DIRECT", "🏙 香港节点", "🗼 日本节点", "🗽 美国节点", "🦁 新加坡节点", "🏝 台湾节点", "⚡ 自动选择", "✋ 手动选择", "🌏 其他地区", "REJECT"]
 
   # ── 特殊用途 ──────────────────────────────────────────────────
   # 下载直连：BT/PT、Steam CDN、游戏下载站。要临时走代理就把某个地区组提到第一位
